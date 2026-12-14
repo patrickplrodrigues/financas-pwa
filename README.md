@@ -4,6 +4,7 @@ PWA (Progressive Web App) mobile & web em português (`pt-PT`, `€`) que substi
 
 ## Estado Atual (Em Produção)
 - **URL Produção (Vercel):** https://financas-pwa-flame.vercel.app
+- **Repositório GitHub (Privado):** https://github.com/patrickplrodrigues/financas-pwa *(deploy automático na Vercel a cada `git push` em `main`)*
 - **Projeto Vercel:** `financas-pwa` (`prj_PnKX71IdOZur75EmvZeQNHOzXaWR`, team `porquinhomealheiro`) — sem Vercel SSO Protection (acesso controlado pelo nosso Google Login + RLS).
 - **Projeto Supabase:** `financas-app` (`https://qeaibqhcngjhzdrlkgxn.supabase.co`, região `eu-west-1`)
   - **Tabelas ativas:** `public.households`, `public.household_members`, `public.fiscal_years` (`2026` completo + `2027` limpo), `public.household_modules` (`Poupanças mãe` + `Nova Iorque (NY)`).
@@ -32,7 +33,7 @@ npx vercel --prod    # Novo deploy de produção na Vercel
 3. **Melhorias de UX / Funcionalidades futuras (escolher o que fizer sentido no dia-a-dia):**
    - ~~**Edição inline de registos existentes**~~ *(Concluído — edição inline com lápis / duplo clique em Mensal, Extras, Particulares, Cofres, Poupança e Viagens).*
    - ~~**Sincronizar a troca Patrick/Sofia**~~ *(Concluído — barra lateral, cabeçalho mobile e ecrã Particulares partilham `state.activeUser`).*
-   - **Repositório GitHub + Deploy automático** em cada `git push` (opcional).
+   - ~~**Repositório GitHub + Deploy automático**~~ *(Concluído — `patrickplrodrigues/financas-pwa` privado ligado à Vercel).*
    - ~~**Reconciliação `Atual Ordem`**~~ *(Concluído — bloco dedicado no ecrã Mensal para comparar o saldo real do banco com a poupança calculada pela app).*
    - ~~**Gráfico de evolução de `Extras` por tag/palavra-chave**~~ *(Concluído — gráfico interativo no Resumo com tags sugeridas e filtro por palavra-chave ao longo dos 12 meses).*
    - **Domínio personalizado** na Vercel (opcional).
