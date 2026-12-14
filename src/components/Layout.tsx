@@ -279,8 +279,8 @@ export const Layout: React.FC<LayoutProps> = ({
         </div>
       </header>
 
-      {/* Main Content — generous breathing room, centered max-w-3xl/4xl feel */}
-      <main className="flex-1 lg:pl-60 pb-28 lg:pb-12">
+      {/* Main Content — generous bottom clearance so mobile dock & FAB never overlap */}
+      <main className="flex-1 lg:pl-60 pb-36 lg:pb-12">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-5 lg:py-8">{children}</div>
       </main>
 

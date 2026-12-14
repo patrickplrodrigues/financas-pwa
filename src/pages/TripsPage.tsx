@@ -118,18 +118,18 @@ export const TripsPage: React.FC = () => {
           </p>
         </div>
 
-        <form onSubmit={handleCreateTrip} className="flex flex-wrap items-center gap-2">
+        <form onSubmit={handleCreateTrip} className="flex flex-wrap sm:flex-nowrap items-center gap-2">
           <input
             type="text"
             aria-label="Nome da nova viagem"
             value={newTripName}
             onChange={(e) => setNewTripName(e.target.value)}
-            placeholder="Nova viagem (ex: Berlim 2027)"
-            className="rounded-[10px] border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#16181A] px-3 py-2 text-sm"
+            placeholder="Nova viagem..."
+            className="flex-1 min-w-[160px] rev-input px-3.5 py-2 text-sm"
           />
-          <div className="flex items-center gap-1.5 rounded-[10px] border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#16181A] px-2.5 py-1">
-            <label htmlFor="new-trip-split" className="text-xs font-medium text-[#6B7280] dark:text-[#8E959E]">
-              Pessoas:
+          <div className="flex items-center gap-1.5 rev-input px-3 py-1 shrink-0">
+            <label htmlFor="new-trip-split" className="text-xs text-[#6B7280] dark:text-[#8E959E]">
+              Pessoas
             </label>
             <input
               id="new-trip-split"
@@ -138,13 +138,13 @@ export const TripsPage: React.FC = () => {
               max={20}
               value={newTripSplit}
               onChange={(e) => setNewTripSplit(e.target.value)}
-              className="w-11 bg-transparent py-1 text-sm font-bold text-center tabular-nums"
+              className="w-10 bg-transparent py-1 text-sm font-bold text-center tabular-nums"
             />
           </div>
           <button
             type="submit"
             disabled={!newTripName.trim()}
-            className="pressable rounded-[10px] bg-[#191C1F] hover:bg-[#2D3136] dark:bg-emerald-600 disabled:opacity-40 text-white px-3.5 py-2 text-sm font-semibold flex items-center gap-1"
+            className="pressable rev-btn-primary px-4 py-2 text-sm font-semibold flex items-center gap-1 shrink-0"
           >
             <Plus className="w-4 h-4" />
             Criar
@@ -235,35 +235,37 @@ export const TripsPage: React.FC = () => {
               <div className="rev-card overflow-hidden">
                 <form
                   onSubmit={handleAddItem}
-                  className="p-4 bg-[#F2F4F7]/70 dark:bg-black/30 border-b border-black/[0.06] dark:border-white/[0.08] grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start"
+                  className="p-4 border-b border-black/[0.06] dark:border-white/[0.08] grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start"
                 >
                   <input
                     type="text"
+                    aria-label="Rubrica da viagem"
                     value={itemDesc}
                     onChange={(e) => setItemDesc(e.target.value)}
-                    placeholder="Rubrica (ex: Voos, Hotel, Seguro...)"
-                    className="sm:col-span-4 rounded-xl border border-black/[0.06] dark:border-white/[0.1] bg-white dark:bg-[#16181A] px-3 py-2.5 text-sm"
+                    placeholder="Rubrica (Voos, Hotel...)"
+                    className="sm:col-span-4 rev-input px-3.5 py-2.5 text-sm"
                   />
                   <AmountInput
                     value={itemAmount}
                     onChange={setItemAmount}
-                    placeholder="Valor ou soma"
+                    placeholder="Valor"
                     className="sm:col-span-3"
                     onEnter={handleAddItem}
                   />
                   <input
                     type="text"
+                    aria-label="Nota opcional"
                     value={itemNote}
                     onChange={(e) => setItemNote(e.target.value)}
-                    placeholder="Nota (ex: mãe deve este valor)"
-                    className="sm:col-span-3 rounded-xl border border-black/[0.06] dark:border-white/[0.1] bg-white dark:bg-[#16181A] px-3 py-2.5 text-sm"
+                    placeholder="Nota opcional"
+                    className="sm:col-span-3 rev-input px-3.5 py-2.5 text-sm"
                   />
                   <button
                     type="submit"
                     disabled={!itemDesc.trim() || !evaluateMathExpression(itemAmount).ok}
-                    className="sm:col-span-2 h-[42px] rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-semibold text-sm"
+                    className="pressable rev-btn-primary sm:col-span-2 h-[42px] font-semibold text-sm"
                   >
-                    + Adicionar
+                    Adicionar
                   </button>
                 </form>
 

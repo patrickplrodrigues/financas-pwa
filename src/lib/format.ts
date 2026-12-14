@@ -31,6 +31,7 @@ export const MONTHS_SHORT_PT = [
 const eurFormatter = new Intl.NumberFormat('pt-PT', {
   style: 'currency',
   currency: 'EUR',
+  useGrouping: 'always',
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });

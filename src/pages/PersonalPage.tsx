@@ -1,6 +1,6 @@
 ﻿import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
-import { FolderHeart, Plus, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, FolderHeart, Plus, Trash2 } from 'lucide-react';
 import { useFinance } from '../store/FinanceContext';
 import { useToast } from '../components/ToastProvider';
 import {
@@ -143,34 +143,38 @@ export const PersonalPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Month Pills */}
-      <div className="flex gap-1.5 overflow-x-auto pb-1">
-        {MONTHS_SHORT_PT.map((mLabel, idx) => {
-          const active = idx === mIdx;
-          return (
-            <button
-              key={mLabel}
-              onClick={() => {
-                triggerHaptic('light');
-                setActiveMonth(idx);
-              }}
-              className={`pressable relative z-10 px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition-colors ${
-                active
-                  ? 'text-white'
-                  : 'bg-white dark:bg-[#16181A] border border-black/[0.06] dark:border-white/[0.08] text-[#6B7280] dark:text-[#8E959E] hover:border-emerald-500/40'
-              }`}
-            >
-              {active && (
-                <motion.span
-                  layoutId="personal-month-pill"
-                  transition={APPLE_SPRING_SNAPPY}
-                  className="absolute inset-0 -z-10 rounded-xl bg-emerald-600 shadow-xs"
-                />
-              )}
-              {mLabel}
-            </button>
-          );
-        })}
+      {/* Clean Month Stepper (no horizontal pill overflow on mobile) */}
+      <div className="flex items-center justify-between">
+        <button
+          type="button"
+          disabled={mIdx === 0}
+          onClick={() => setActiveMonth(mIdx - 1)}
+          aria-label="Mês anterior"
+          className="pressable w-9 h-9 rounded-full rev-card flex items-center justify-center disabled:opacity-30"
+        >
+          <ChevronLeft className="w-4 h-4" />
+        </button>
+        <select
+          aria-label="Escolher mês"
+          value={mIdx}
+          onChange={(e) => setActiveMonth(Number(e.target.value))}
+          className="font-display text-base font-bold bg-transparent text-center cursor-pointer"
+        >
+          {MONTHS_PT.map((mName, idx) => (
+            <option key={mName} value={idx} className="bg-white dark:bg-[#16181A]">
+              {mName} {yearData.year}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          disabled={mIdx === 11}
+          onClick={() => setActiveMonth(mIdx + 1)}
+          aria-label="Mês seguinte"
+          className="pressable w-9 h-9 rounded-full rev-card flex items-center justify-center disabled:opacity-30"
+        >
+          <ChevronRight className="w-4 h-4" />
+        </button>
       </div>
 
       {/* Top KPIs */}
@@ -243,27 +247,27 @@ export const PersonalPage: React.FC = () => {
 
           <form
             onSubmit={handleAddPersonal}
-            className="p-4 bg-[#F2F4F7]/70 dark:bg-black/30 border-b border-black/[0.06] dark:border-white/[0.08] grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start"
+            className="p-4 border-b border-black/[0.06] dark:border-white/[0.08] grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start"
           >
             <input
               type="text"
               aria-label="Descrição do gasto pessoal"
               value={label}
               onChange={(e) => setLabel(e.target.value)}
-              placeholder="Descrição (ex: Unhas, Zara, Cabeleireiro...)"
-              className="sm:col-span-5 rounded-[10px] border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#16181A] px-3.5 py-2.5 text-sm"
+              placeholder="Descrição..."
+              className="sm:col-span-5 rev-input px-3.5 py-2.5 text-sm"
             />
             <AmountInput
               value={amountRaw}
               onChange={setAmountRaw}
-              placeholder="Valor ou 12+20"
+              placeholder="Valor"
               className="sm:col-span-4"
               onEnter={handleAddPersonal}
             />
             <button
               type="submit"
               disabled={!evaluateMathExpression(amountRaw).ok}
-              className="pressable sm:col-span-3 h-[42px] rounded-[10px] bg-[#191C1F] hover:bg-[#2D3136] dark:bg-emerald-600 disabled:opacity-40 text-white font-semibold text-xs flex items-center justify-center gap-1"
+              className="pressable rev-btn-primary sm:col-span-3 h-[42px] font-semibold text-xs flex items-center justify-center gap-1"
             >
               <Plus className="w-4 h-4" />
               Adicionar
@@ -419,7 +423,7 @@ export const PersonalPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="p-4 bg-[#F2F4F7]/70 dark:bg-black/30 border-b border-black/[0.06] dark:border-white/[0.08] grid grid-cols-1 sm:grid-cols-12 gap-2 items-start">
+                <div className="p-4 border-b border-black/[0.06] dark:border-white/[0.08] grid grid-cols-1 sm:grid-cols-12 gap-2 items-start">
                   <input
                     type="text"
                     aria-label={`Descrição em ${ledger.name}`}
@@ -430,8 +434,8 @@ export const PersonalPage: React.FC = () => {
                         [ledger.id]: { ...inp, label: e.target.value },
                       }))
                     }
-                    placeholder="Descrição (ex: Mbway, Dinheiro...)"
-                    className="sm:col-span-5 rounded-[10px] border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#16181A] px-3 py-2 text-xs"
+                    placeholder="Descrição..."
+                    className="sm:col-span-5 rev-input px-3 py-2.5 text-xs"
                   />
                   <AmountInput
                     value={inp.amount}
@@ -441,7 +445,7 @@ export const PersonalPage: React.FC = () => {
                         [ledger.id]: { ...inp, amount: val },
                       }))
                     }
-                    placeholder="+200 ou -100"
+                    placeholder="Valor"
                     className="sm:col-span-4"
                     onEnter={() => handleAddLedgerEntry(ledger.id)}
                   />
@@ -449,7 +453,7 @@ export const PersonalPage: React.FC = () => {
                     type="button"
                     onClick={() => handleAddLedgerEntry(ledger.id)}
                     disabled={!evaluateMathExpression(inp.amount).ok}
-                    className="pressable sm:col-span-3 h-[42px] rounded-[10px] bg-[#191C1F] hover:bg-[#2D3136] dark:bg-emerald-600 disabled:opacity-40 text-white font-semibold text-xs"
+                    className="pressable rev-btn-primary sm:col-span-3 h-[42px] font-semibold text-xs"
                   >
                     Adicionar
                   </button>

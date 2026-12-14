@@ -218,7 +218,7 @@ export const MonthlyPage: React.FC<{ onNavigate?: (tab: NavTab) => void }> = () 
               {formatEUR(totals.totalEntradas)}
             </div>
           </div>
-          <div>
+          <div className="text-center">
             <div className="text-xs text-[#6B7280] dark:text-[#8E959E]">Gasto</div>
             <div className="text-base sm:text-lg font-bold mt-0.5">
               {formatEUR(totals.despesaReal)}
@@ -540,7 +540,9 @@ export const MonthlyPage: React.FC<{ onNavigate?: (tab: NavTab) => void }> = () 
                       )}
                     </div>
 
-                    {!cat.isExtras && (
+                    {cat.isExtras ? (
+                      <ChevronRight className="w-4 h-4 text-[#8E959E]" />
+                    ) : (
                       <ChevronDown
                         className={`w-4 h-4 text-[#8E959E] transition-transform ${
                           isExpanded ? 'rotate-180' : ''
@@ -597,13 +599,13 @@ export const MonthlyPage: React.FC<{ onNavigate?: (tab: NavTab) => void }> = () 
                             aria-label={`Descrição em ${cat.name}`}
                             value={catLabel}
                             onChange={(e) => setCatLabel(e.target.value)}
-                            placeholder={`Novo em ${cat.name}...`}
-                            className="sm:col-span-5 rounded-[12px] bg-white dark:bg-[#16181A] px-3 py-2 text-sm"
+                            placeholder="Descrição..."
+                            className="sm:col-span-5 rev-input px-3.5 py-2.5 text-sm"
                           />
                           <AmountInput
                             value={catAmount}
                             onChange={setCatAmount}
-                            placeholder="Valor ou 30+10"
+                            placeholder="Valor"
                             className="sm:col-span-4"
                             onEnter={() => handleAddCatEntry(cat.id, cat.name)}
                           />
@@ -611,7 +613,7 @@ export const MonthlyPage: React.FC<{ onNavigate?: (tab: NavTab) => void }> = () 
                             type="button"
                             onClick={() => handleAddCatEntry(cat.id, cat.name)}
                             disabled={!evaluateMathExpression(catAmount).ok}
-                            className="pressable rev-btn-primary sm:col-span-3 h-[42px] text-xs font-semibold disabled:opacity-40 flex items-center justify-center gap-1"
+                            className="pressable rev-btn-primary sm:col-span-3 h-[42px] text-xs font-semibold flex items-center justify-center gap-1"
                           >
                             <Plus className="w-4 h-4" />
                             Adicionar

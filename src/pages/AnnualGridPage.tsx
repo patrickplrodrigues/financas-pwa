@@ -157,8 +157,8 @@ export const AnnualGridPage: React.FC<{ onNavigate: (tab: NavTab) => void }> = (
                 </td>
               </tr>
 
-              <tr className="bg-[#191C1F] text-white dark:bg-white dark:text-black font-bold">
-                <td className="sticky left-0 z-10 bg-[#191C1F] dark:bg-white px-4 py-3">
+              <tr className="bg-[#191C1F] text-white dark:bg-[#22252A] dark:text-[#22C55E] font-bold">
+                <td className="sticky left-0 z-10 bg-[#191C1F] dark:bg-[#22252A] px-4 py-3">
                   Poupança
                 </td>
                 {summary.monthlySummaries.map((ms, idx) => (

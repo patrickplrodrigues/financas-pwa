@@ -80,6 +80,10 @@
 .rev-btn-primary:hover:not(:disabled) {
   background-color: #2d3136;
 }
+.rev-btn-primary:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+}
 .dark .rev-btn-primary {
   background-color: #ffffff;
   color: #000000;
@@ -94,19 +98,36 @@
   color: #191c1f;
   border-radius: 9999px;
 }
+.rev-btn-secondary:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
 .dark .rev-btn-secondary {
   color: #ffffff;
 }
 
-/* Floating chrome (header / bottom bar) */
+/* Unified Revolut input surface */
+.rev-input {
+  background-color: var(--surface-subtle);
+  border-radius: 14px;
+  color: #191c1f;
+}
+.dark .rev-input {
+  color: #ffffff;
+}
+.rev-input::placeholder {
+  color: #8e959e;
+}
+
+/* Floating chrome (header / bottom bar) — higher opacity so scrolled text never bleeds */
 .chrome-bar {
-  background: rgba(242, 244, 247, 0.86);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(242, 244, 247, 0.96);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border-color: var(--border-hairline);
 }
 .dark .chrome-bar {
-  background: rgba(0, 0, 0, 0.84);
+  background: rgba(0, 0, 0, 0.94);
 }
 
 .sheet-surface {

@@ -164,7 +164,7 @@ export const DashboardPage: React.FC<{
               {formatEUR(activeMonthTotals.totalEntradas)}
             </div>
           </div>
-          <div>
+          <div className="text-center">
             <div className="text-xs text-[#6B7280] dark:text-[#8E959E]">Gasto</div>
             <div className="text-base sm:text-lg font-bold mt-0.5">
               {formatEUR(activeMonthTotals.despesaReal)}

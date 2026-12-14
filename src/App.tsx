@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AnimatePresence, motion, MotionConfig } from 'motion/react';
+import { motion, MotionConfig } from 'motion/react';
 import { FinanceProvider, useFinance } from './store/FinanceContext';
 import { ToastProvider } from './components/ToastProvider';
 import { Layout, type NavTab } from './components/Layout';
 import { QuickAddModal } from './components/QuickAddModal';
 import { AuthGate } from './components/AuthGate';
 import { isSupabaseConfigured } from './lib/supabase';
-import { APPLE_SPRING_SNAPPY } from './lib/motion';
 import { DashboardPage } from './pages/DashboardPage';
 import { MonthlyPage } from './pages/MonthlyPage';
 import { AnnualGridPage } from './pages/AnnualGridPage';
@@ -38,8 +37,11 @@ function AppShell() {
 
   const setActiveTab = useCallback((tab: NavTab) => {
     setActiveTabState(tab);
-    if (typeof window !== 'undefined' && window.location.hash !== `#${tab}`) {
-      window.history.pushState(null, '', `#${tab}`);
+    if (typeof window !== 'undefined') {
+      if (window.location.hash !== `#${tab}`) {
+        window.history.pushState(null, '', `#${tab}`);
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     }
   }, []);
 
@@ -92,28 +94,25 @@ function AppShell() {
       onSelectTab={setActiveTab}
       onOpenQuickAdd={() => setQuickAddOpen(true)}
     >
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={activeTab}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={APPLE_SPRING_SNAPPY}
-        >
-          {activeTab === 'dashboard' && (
-            <DashboardPage
-              onNavigate={setActiveTab}
-              onOpenQuickAdd={() => setQuickAddOpen(true)}
-            />
-          )}
-          {activeTab === 'monthly' && <MonthlyPage onNavigate={setActiveTab} />}
-          {activeTab === 'annual' && <AnnualGridPage onNavigate={setActiveTab} />}
-          {activeTab === 'savings' && <SavingsPage />}
-          {activeTab === 'personal' && <PersonalPage />}
-          {activeTab === 'trips' && <TripsPage />}
-          {activeTab === 'settings' && <SettingsPage />}
-        </motion.div>
-      </AnimatePresence>
+      <motion.div
+        key={activeTab}
+        initial={{ opacity: 0.65 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.14 }}
+      >
+        {activeTab === 'dashboard' && (
+          <DashboardPage
+            onNavigate={setActiveTab}
+            onOpenQuickAdd={() => setQuickAddOpen(true)}
+          />
+        )}
+        {activeTab === 'monthly' && <MonthlyPage onNavigate={setActiveTab} />}
+        {activeTab === 'annual' && <AnnualGridPage onNavigate={setActiveTab} />}
+        {activeTab === 'savings' && <SavingsPage />}
+        {activeTab === 'personal' && <PersonalPage />}
+        {activeTab === 'trips' && <TripsPage />}
+        {activeTab === 'settings' && <SettingsPage />}
+      </motion.div>
       <QuickAddModal open={quickAddOpen} onClose={() => setQuickAddOpen(false)} />
     </Layout>
   );

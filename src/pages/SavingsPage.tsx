@@ -25,22 +25,22 @@ const KIND_META: Record<
   { label: string; badge: string; icon: React.FC<{ className?: string }> }
 > = {
   entrada: {
-    label: 'Entradas Extraordinárias',
+    label: 'Entradas',
     badge: 'bg-emerald-500/12 text-emerald-600 dark:text-emerald-400',
     icon: ArrowUpCircle,
   },
   saida: {
-    label: 'Saídas / Projetos & Viagens',
+    label: 'Saídas',
     badge: 'bg-rose-500/12 text-rose-600 dark:text-rose-400',
     icon: ArrowDownCircle,
   },
   investimento: {
-    label: 'Investimentos',
+    label: 'Invest.',
     badge: 'bg-indigo-500/12 text-indigo-600 dark:text-indigo-400',
     icon: TrendingUp,
   },
   emprestimo: {
-    label: 'Empréstimos / A Receber',
+    label: 'Emprést.',
     badge: 'bg-amber-500/12 text-amber-600 dark:text-amber-400',
     icon: HandCoins,
   },
@@ -165,7 +165,7 @@ export const SavingsPage: React.FC = () => {
         <div className="rev-card p-5">
           <div className="text-xs text-[#6B7280] dark:text-[#8E959E]">Saídas & Invest.</div>
           <div className="font-display text-xl font-bold tabular-nums text-[#E53935] mt-1">
-            -{formatEUR(summary.saidasExtra)}
+            {summary.saidasExtra > 0 ? `-${formatEUR(summary.saidasExtra)}` : formatEUR(0)}
           </div>
         </div>
       </div>
@@ -173,8 +173,8 @@ export const SavingsPage: React.FC = () => {
       {/* Main Split: Movements (Left) + Monthly Rollup (Right) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         <section className="xl:col-span-8 rev-card overflow-hidden">
-          {/* Kind Tabs */}
-          <div className="p-3 border-b border-black/[0.06] dark:border-white/[0.08] flex gap-1.5 overflow-x-auto">
+          {/* Kind Tabs — 4 compact tabs fitting cleanly without clipping */}
+          <div className="p-2.5 border-b border-black/[0.06] dark:border-white/[0.08] grid grid-cols-4 gap-1">
             {(['saida', 'entrada', 'investimento', 'emprestimo'] as SavingsMovementKind[]).map(
               (kind) => {
                 const meta = KIND_META[kind];
@@ -183,26 +183,27 @@ export const SavingsPage: React.FC = () => {
                 return (
                   <button
                     key={kind}
+                    type="button"
                     onClick={() => {
                       triggerHaptic('light');
                       setActiveKind(kind);
                       setExpandedId(null);
                     }}
-                    className={`pressable relative z-10 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 transition-colors ${
+                    className={`pressable relative z-10 flex items-center justify-center gap-1.5 px-2 py-2 rounded-full text-xs font-semibold transition-colors ${
                       active
-                        ? 'text-white dark:text-[#191C1F]'
-                        : 'text-[#6B7280] dark:text-[#8E959E] hover:bg-[#F2F4F7] dark:hover:bg-[#22252A]'
+                        ? 'text-white dark:text-black'
+                        : 'text-[#6B7280] dark:text-[#8E959E] hover:text-[#191C1F] dark:hover:text-white'
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="savings-kind-tab"
                         transition={APPLE_SPRING_SNAPPY}
-                        className="absolute inset-0 -z-10 rounded-xl bg-[#16181A] dark:bg-white shadow-xs"
+                        className="absolute inset-0 -z-10 rounded-full bg-[#191C1F] dark:bg-white"
                       />
                     )}
-                    <Icon className="w-3.5 h-3.5" />
-                    {meta.label}
+                    <Icon className="w-3.5 h-3.5 shrink-0 hidden sm:block" />
+                    <span className="truncate">{meta.label}</span>
                   </button>
                 );
               }
@@ -212,26 +213,27 @@ export const SavingsPage: React.FC = () => {
           {/* Add New Movement Form */}
           <form
             onSubmit={handleAddMovement}
-            className="p-4 bg-[#F2F4F7]/70 dark:bg-black/30 border-b border-black/[0.06] dark:border-white/[0.08] grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start"
+            className="p-4 border-b border-black/[0.06] dark:border-white/[0.08] grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start"
           >
             <input
               type="text"
+              aria-label="Nome da rubrica"
               value={newLabel}
               onChange={(e) => setNewLabel(e.target.value)}
-              placeholder={`Nova rubrica em ${KIND_META[activeKind].label}...`}
-              className="sm:col-span-5 rounded-xl border border-black/[0.06] dark:border-white/[0.1] bg-white dark:bg-[#16181A] px-3.5 py-2.5 text-sm"
+              placeholder="Nova rubrica..."
+              className="sm:col-span-5 rev-input px-3.5 py-2.5 text-sm"
             />
             <AmountInput
               value={newAmount}
               onChange={setNewAmount}
-              placeholder="Valor ou soma (ex: 100+250)"
-              className="sm:col-span-5"
+              placeholder="Valor"
+              className="sm:col-span-4"
               onEnter={handleAddMovement}
             />
             <button
               type="submit"
               disabled={!newLabel.trim() || !evaluateMathExpression(newAmount).ok}
-              className="sm:col-span-2 h-[42px] rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-semibold text-sm flex items-center justify-center gap-1 transition"
+              className="pressable rev-btn-primary sm:col-span-3 h-[42px] font-semibold text-sm flex items-center justify-center gap-1"
             >
               <Plus className="w-4 h-4" />
               Criar
@@ -365,9 +367,9 @@ export const SavingsPage: React.FC = () => {
 
         {/* Monthly Savings Rollup */}
         <section className="xl:col-span-4 rev-card p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-bold text-base">Poupança Mensal</h2>
-            <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-semibold text-sm">Poupança Mensal</h2>
+            <span className="text-xs font-medium text-[#00A86B] dark:text-[#22C55E] tabular-nums shrink-0">
               Mediana: {formatEUR(summary.medianaMensal)}
             </span>
           </div>

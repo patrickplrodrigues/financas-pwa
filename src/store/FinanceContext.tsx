@@ -239,8 +239,12 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
         await pullCloudData(member.household_id);
 
         if (active) {
+          if (channel) {
+            supabase!.removeChannel(channel);
+            channel = null;
+          }
           channel = supabase!
-            .channel(`household:${member.household_id}`)
+            .channel(`household:${member.household_id}:${Date.now()}`)
             .on(
               'postgres_changes',
               {

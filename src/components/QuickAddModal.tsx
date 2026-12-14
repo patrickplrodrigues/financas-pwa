@@ -225,7 +225,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({ open, onClose }) =
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className={`grid gap-3 ${target === 'extra' ? 'grid-cols-1' : 'grid-cols-2'}`}>
                 <div>
                   <label htmlFor="qa-month" className="block text-xs font-medium text-[#6B7280] dark:text-[#8E959E] mb-1">
                     Mês
@@ -286,7 +286,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({ open, onClose }) =
                 <button
                   type="submit"
                   disabled={!isAmountValid}
-                  className="pressable rev-btn-primary col-span-8 flex items-center justify-center gap-2 disabled:opacity-40 font-semibold py-3 text-sm"
+                  className="pressable rev-btn-primary col-span-8 flex items-center justify-center gap-2 font-semibold py-3 text-sm"
                 >
                   <Plus className="w-4 h-4" />
                   Adicionar
@@ -295,7 +295,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({ open, onClose }) =
                   type="button"
                   disabled={!isAmountValid}
                   onClick={() => commitEntry(true)}
-                  className="pressable rev-btn-secondary col-span-4 disabled:opacity-40 text-xs font-semibold py-3"
+                  className="pressable rev-btn-secondary col-span-4 text-xs font-semibold py-3"
                 >
                   Guardar +1
                 </button>
