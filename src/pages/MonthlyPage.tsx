@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   CheckCircle2,
   ChevronDown,
@@ -23,6 +24,7 @@ import { evaluateMathExpression } from '../lib/mathExpr';
 import { AmountInput } from '../components/AmountInput';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { InlineEntryRow } from '../components/InlineEntryRow';
+import { APPLE_SPRING_SNAPPY, triggerHaptic } from '../lib/motion';
 
 export const MonthlyPage: React.FC = () => {
   const {
@@ -151,22 +153,33 @@ export const MonthlyPage: React.FC = () => {
         </div>
 
         <div className="flex gap-1.5 overflow-x-auto pb-1">
-          {MONTHS_SHORT_PT.map((label, idx) => (
-            <button
-              key={label}
-              onClick={() => {
-                setActiveMonth(idx);
-                setExpandedCat(null);
-              }}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition ${
-                idx === mIdx
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-emerald-500/40'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+          {MONTHS_SHORT_PT.map((label, idx) => {
+            const active = idx === mIdx;
+            return (
+              <button
+                key={label}
+                onClick={() => {
+                  triggerHaptic('light');
+                  setActiveMonth(idx);
+                  setExpandedCat(null);
+                }}
+                className={`pressable relative z-10 px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition-colors ${
+                  active
+                    ? 'text-white'
+                    : 'bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-emerald-500/40'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="monthly-month-pill"
+                    transition={APPLE_SPRING_SNAPPY}
+                    className="absolute inset-0 -z-10 rounded-xl bg-emerald-600 shadow-xs"
+                  />
+                )}
+                {label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -534,60 +547,71 @@ export const MonthlyPage: React.FC = () => {
                   </div>
 
                   {/* Expanded Itemized Entries Drawer */}
-                  {isExpanded && (
-                    <div className="px-4 sm:px-5 pb-4 pt-2 bg-slate-50/80 dark:bg-slate-950/50 border-t border-slate-200/60 dark:border-slate-800/60 space-y-3">
-                      {cat.isExtras ? (
-                        <p className="text-xs text-slate-500">
-                          O valor Real de <strong>Extras</strong> é calculado automaticamente a
-                          partir da lista de Extras ao lado ({monthData.extras.length} itens).
-                        </p>
-                      ) : (
-                        <>
-                          {items.length > 0 && (
-                            <div className="space-y-1.5">
-                              {items.map((item) => (
-                                <InlineEntryRow
-                                  key={item.id}
-                                  entry={item}
-                                  variant="card"
-                                  defaultLabel={cat.name}
-                                  onSave={(patch) => updateCategoryEntry(mIdx, cat.id, item.id, patch)}
-                                  onDelete={() => deleteCategoryEntry(mIdx, cat.id, item.id)}
-                                />
-                              ))}
-                            </div>
-                          )}
+                  <AnimatePresence initial={false}>
+                    {isExpanded && (
+                      <motion.div
+                        key={`drawer-${cat.id}`}
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={APPLE_SPRING_SNAPPY}
+                        className="overflow-hidden"
+                      >
+                        <div className="px-4 sm:px-5 pb-4 pt-2 bg-slate-50/80 dark:bg-slate-950/50 border-t border-slate-200/60 dark:border-slate-800/60 space-y-3">
+                          {cat.isExtras ? (
+                            <p className="text-xs text-slate-500">
+                              O valor Real de <strong>Extras</strong> é calculado automaticamente a
+                              partir da lista de Extras ao lado ({monthData.extras.length} itens).
+                            </p>
+                          ) : (
+                            <>
+                              {items.length > 0 && (
+                                <div className="space-y-1.5">
+                                  {items.map((item) => (
+                                    <InlineEntryRow
+                                      key={item.id}
+                                      entry={item}
+                                      variant="card"
+                                      defaultLabel={cat.name}
+                                      onSave={(patch) => updateCategoryEntry(mIdx, cat.id, item.id, patch)}
+                                      onDelete={() => deleteCategoryEntry(mIdx, cat.id, item.id)}
+                                    />
+                                  ))}
+                                </div>
+                              )}
 
-                          {/* Quick-add entry for this category */}
-                          <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
-                            <input
-                              type="text"
-                              value={catLabel}
-                              onChange={(e) => setCatLabel(e.target.value)}
-                              placeholder={`Descrição (ex: ${cat.name})`}
-                              className="sm:col-span-5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
-                            />
-                            <AmountInput
-                              value={catAmount}
-                              onChange={setCatAmount}
-                              placeholder="Valor ou 30+10"
-                              className="sm:col-span-5"
-                              onEnter={() => handleAddCatEntry(cat.id, cat.name)}
-                            />
-                            <button
-                              type="button"
-                              onClick={() => handleAddCatEntry(cat.id, cat.name)}
-                              disabled={!evaluateMathExpression(catAmount).ok}
-                              className="sm:col-span-2 h-[42px] rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-semibold text-xs flex items-center justify-center gap-1 transition"
-                            >
-                              <Plus className="w-4 h-4" />
-                              Juntar
-                            </button>
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  )}
+                              {/* Quick-add entry for this category */}
+                              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
+                                <input
+                                  type="text"
+                                  value={catLabel}
+                                  onChange={(e) => setCatLabel(e.target.value)}
+                                  placeholder={`Descrição (ex: ${cat.name})`}
+                                  className="sm:col-span-5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
+                                />
+                                <AmountInput
+                                  value={catAmount}
+                                  onChange={setCatAmount}
+                                  placeholder="Valor ou 30+10"
+                                  className="sm:col-span-5"
+                                  onEnter={() => handleAddCatEntry(cat.id, cat.name)}
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => handleAddCatEntry(cat.id, cat.name)}
+                                  disabled={!evaluateMathExpression(catAmount).ok}
+                                  className="pressable sm:col-span-2 h-[42px] rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-semibold text-xs flex items-center justify-center gap-1"
+                                >
+                                  <Plus className="w-4 h-4" />
+                                  Juntar
+                                </button>
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
               );
             })}

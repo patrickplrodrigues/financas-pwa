@@ -3,6 +3,7 @@ import { Check, Pencil, Trash2, X } from 'lucide-react';
 import type { LineEntry } from '../types/finance';
 import { formatEUR } from '../lib/format';
 import { evaluateMathExpression } from '../lib/mathExpr';
+import { triggerHaptic } from '../lib/motion';
 import { AmountInput } from './AmountInput';
 
 interface InlineEntryRowProps {
@@ -52,6 +53,7 @@ export const InlineEntryRow: React.FC<InlineEntryRowProps> = ({
       amount: res.value,
       expression: res.isExpression ? res.normalized : undefined,
     });
+    triggerHaptic('success');
     setEditing(false);
   };
 
@@ -97,7 +99,7 @@ export const InlineEntryRow: React.FC<InlineEntryRowProps> = ({
               type="button"
               onClick={commitEdit}
               disabled={!parsed.ok}
-              className="p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white transition"
+              className="pressable p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white"
               title="Guardar (Enter)"
             >
               <Check className="w-3.5 h-3.5" />
@@ -105,7 +107,7 @@ export const InlineEntryRow: React.FC<InlineEntryRowProps> = ({
             <button
               type="button"
               onClick={cancelEdit}
-              className="p-1.5 rounded-lg bg-slate-200/80 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition"
+              className="pressable p-1.5 rounded-lg bg-slate-200/80 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200"
               title="Cancelar (Esc)"
             >
               <X className="w-3.5 h-3.5" />

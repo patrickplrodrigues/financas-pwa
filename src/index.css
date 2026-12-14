@@ -4,22 +4,96 @@
 
 @layer base {
   :root {
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', system-ui, sans-serif;
+    --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  }
+
+  html {
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   body {
     font-family: var(--font-sans);
+    line-height: 1.5;
+    letter-spacing: 0;
     -webkit-tap-highlight-color: transparent;
+    transition: background-color 220ms ease, color 220ms ease;
   }
 
-  h1, h2, h3, .font-display {
+  /* Size-specific optical tracking & leading (WWDC UI Typography) */
+  h1 {
     font-family: var(--font-display);
+    letter-spacing: -0.025em;
+    line-height: 1.12;
+  }
+
+  h2 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+    line-height: 1.22;
+  }
+
+  h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  /* Kill 300ms mobile tap delay & provide instant pointer-down tactile feedback */
+  button, a, [role="button"] {
+    touch-action: manipulation;
   }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Instant pointer-down response (Apple §1: feedback lives on press) */
+.pressable {
+  transition: transform 110ms cubic-bezier(0.2, 0, 0, 1), background-color 150ms ease, border-color 150ms ease, opacity 150ms ease;
+}
+.pressable:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Apple translucent glass chrome (Apple §12: backdrop blur + specular hairline) */
+.apple-glass {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+}
+.dark .apple-glass {
+  background: rgba(15, 23, 42, 0.74);
+}
+
+.apple-glass-sheet {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  box-shadow:
+    0 24px 60px -12px rgba(15, 23, 42, 0.28),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.75);
+}
+.dark .apple-glass-sheet {
+  background: rgba(15, 23, 42, 0.9);
+  box-shadow:
+    0 24px 60px -12px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Subtle specular highlight for floating bottom dock */
+.apple-dock {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.65), 0 -8px 24px -12px rgba(15, 23, 42, 0.12);
+}
+.dark .apple-dock {
+  background: rgba(15, 23, 42, 0.8);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08), 0 -8px 24px -12px rgba(0, 0, 0, 0.45);
 }
 
 /* Safe area padding for mobile PWAs */
@@ -41,4 +115,42 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(148, 163, 184, 0.55);
+}
+
+/* Reduced motion & transparency accessibility (Apple §14) */
+@media (prefers-reduced-motion: reduce) {
+  .pressable:active:not(:disabled) {
+    transform: none;
+  }
+  body {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .apple-glass,
+  .apple-glass-sheet,
+  .apple-dock {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: #ffffff;
+  }
+  .dark .apple-glass,
+  .dark .apple-glass-sheet,
+  .dark .apple-dock {
+    background: #0f172a;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .apple-glass,
+  .apple-glass-sheet,
+  .apple-dock {
+    border-color: rgba(15, 23, 42, 0.4);
+  }
+  .dark .apple-glass,
+  .dark .apple-glass-sheet,
+  .dark .apple-dock {
+    border-color: rgba(248, 250, 252, 0.35);
+  }
 }

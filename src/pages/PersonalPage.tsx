@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import { FolderHeart, Plus, Trash2 } from 'lucide-react';
 import { useFinance } from '../store/FinanceContext';
 import {
@@ -10,6 +11,7 @@ import { formatEUR, MONTHS_PT, MONTHS_SHORT_PT } from '../lib/format';
 import { evaluateMathExpression } from '../lib/mathExpr';
 import { AmountInput } from '../components/AmountInput';
 import { InlineEntryRow } from '../components/InlineEntryRow';
+import { APPLE_SPRING_SNAPPY, triggerHaptic } from '../lib/motion';
 
 export const PersonalPage: React.FC = () => {
   const {
@@ -96,38 +98,64 @@ export const PersonalPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="inline-flex p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800 self-start">
-          {(['patrick', 'sofia'] as const).map((p) => (
-            <button
-              key={p}
-              onClick={() => setActiveUser(p)}
-              className={`px-4 py-1.5 rounded-lg text-sm font-semibold capitalize transition ${
-                partner === p
-                  ? 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400'
-              }`}
-            >
-              {p}
-            </button>
-          ))}
+        <div className="relative inline-flex p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800 self-start">
+          {(['patrick', 'sofia'] as const).map((p) => {
+            const active = partner === p;
+            return (
+              <button
+                key={p}
+                onClick={() => {
+                  triggerHaptic('light');
+                  setActiveUser(p);
+                }}
+                className={`pressable relative z-10 px-4 py-1.5 rounded-lg text-sm font-semibold capitalize transition-colors ${
+                  active
+                    ? 'text-emerald-700 dark:text-emerald-400'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="personal-partner-pill"
+                    transition={APPLE_SPRING_SNAPPY}
+                    className="absolute inset-0 -z-10 rounded-lg bg-white dark:bg-slate-900 shadow-xs"
+                  />
+                )}
+                {p}
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {/* Month Pills */}
       <div className="flex gap-1.5 overflow-x-auto pb-1">
-        {MONTHS_SHORT_PT.map((mLabel, idx) => (
-          <button
-            key={mLabel}
-            onClick={() => setActiveMonth(idx)}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition ${
-              idx === mIdx
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400'
-            }`}
-          >
-            {mLabel}
-          </button>
-        ))}
+        {MONTHS_SHORT_PT.map((mLabel, idx) => {
+          const active = idx === mIdx;
+          return (
+            <button
+              key={mLabel}
+              onClick={() => {
+                triggerHaptic('light');
+                setActiveMonth(idx);
+              }}
+              className={`pressable relative z-10 px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition-colors ${
+                active
+                  ? 'text-white'
+                  : 'bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-emerald-500/40'
+              }`}
+            >
+              {active && (
+                <motion.span
+                  layoutId="personal-month-pill"
+                  transition={APPLE_SPRING_SNAPPY}
+                  className="absolute inset-0 -z-10 rounded-xl bg-emerald-600 shadow-xs"
+                />
+              )}
+              {mLabel}
+            </button>
+          );
+        })}
       </div>
 
       {/* Top KPIs */}
