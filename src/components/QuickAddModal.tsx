@@ -143,11 +143,11 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({ open, onClose }) =
               <div>
                 <h2
                   id="quick-add-title"
-                  className="font-serif text-xl font-semibold text-[#181715] dark:text-[#F4F2EC]"
+                  className="font-display text-lg font-bold text-[#191C1F] dark:text-white"
                 >
-                  Registo Rápido
+                  Novo registo
                 </h2>
-                <p className="text-xs text-stone-600 dark:text-stone-400">
+                <p className="text-xs text-[#6B7280] dark:text-[#8E959E]">
                   {yearData.year} · {MONTHS_PT[month]}
                 </p>
               </div>
@@ -310,7 +310,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({ open, onClose }) =
                 <button
                   type="submit"
                   disabled={!isAmountValid}
-                  className="pressable col-span-8 flex items-center justify-center gap-2 rounded-[12px] bg-[#14532D] hover:bg-[#166534] dark:bg-emerald-600 dark:hover:bg-emerald-500 disabled:opacity-40 text-white font-semibold py-3 text-sm"
+                  className="pressable rev-btn-primary col-span-8 flex items-center justify-center gap-2 disabled:opacity-40 font-semibold py-3 text-sm"
                 >
                   <Plus className="w-4 h-4" />
                   Adicionar
@@ -319,7 +319,7 @@ export const QuickAddModal: React.FC<QuickAddModalProps> = ({ open, onClose }) =
                   type="button"
                   disabled={!isAmountValid}
                   onClick={() => commitEntry(true)}
-                  className="pressable col-span-4 rounded-[12px] border border-[#E5E0D6] dark:border-[#2C2925] bg-[#F7F5F0] dark:bg-[#23211E] hover:bg-[#EAE6DC] dark:hover:bg-[#2C2925] disabled:opacity-40 text-xs font-bold py-3"
+                  className="pressable rev-btn-secondary col-span-4 disabled:opacity-40 text-xs font-semibold py-3"
                   title="Guardar e manter aberto para o próximo talão"
                 >
                   Guardar e +1

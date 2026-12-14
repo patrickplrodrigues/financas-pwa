@@ -139,56 +139,40 @@ export const SavingsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Top Balance Cards — single focal ledger-hero, clean ledger-cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="ledger-hero p-5">
-          <div className="text-xs font-semibold text-emerald-200/85">Poupança Líquida</div>
-          <div className="font-display text-2xl sm:text-3xl font-bold tabular-nums mt-1">
+      {/* Top Balance Cards — clean Revolut minimalist cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="rev-card p-5">
+          <div className="text-xs text-[#6B7280] dark:text-[#8E959E]">Poupança Líquida</div>
+          <div className="font-display text-2xl font-bold tabular-nums text-[#00A86B] dark:text-[#22C55E] mt-1">
             {formatEUR(summary.poupancaLiquida)}
           </div>
-          <div className="text-[11px] text-emerald-100/75 mt-1">Disponível em conta</div>
         </div>
 
-        <div className="ledger-card p-5">
-          <div className="text-xs font-medium text-stone-600 dark:text-stone-400">
-            Património Total
-          </div>
-          <div className="font-display text-2xl sm:text-3xl font-bold tabular-nums mt-1">
+        <div className="rev-card p-5">
+          <div className="text-xs text-[#6B7280] dark:text-[#8E959E]">Património Total</div>
+          <div className="font-display text-2xl font-bold tabular-nums mt-1">
             {formatEUR(summary.patrimonioTotal)}
           </div>
-          <div className="text-[11px] text-stone-600 dark:text-stone-400 mt-1">
-            c/ Investimentos e Empréstimos
-          </div>
         </div>
 
-        <div className="ledger-card p-5">
-          <div className="text-xs font-medium text-stone-600 dark:text-stone-400">
-            Entradas Extra
-          </div>
-          <div className="font-display text-xl sm:text-2xl font-bold tabular-nums text-[#14532D] dark:text-emerald-400 mt-1">
+        <div className="rev-card p-5">
+          <div className="text-xs text-[#6B7280] dark:text-[#8E959E]">Entradas Extra</div>
+          <div className="font-display text-xl font-bold tabular-nums text-[#00A86B] dark:text-[#22C55E] mt-1">
             +{formatEUR(summary.entradasExtra)}
           </div>
-          <div className="text-[11px] text-stone-600 dark:text-stone-400 mt-1">
-            + Mensal: {formatEUR(summary.somaPoupancaMensal)}
-          </div>
         </div>
 
-        <div className="ledger-card p-5">
-          <div className="text-xs font-medium text-stone-600 dark:text-stone-400">
-            Saídas & Investimentos
-          </div>
-          <div className="font-display text-xl sm:text-2xl font-bold tabular-nums text-rose-700 dark:text-rose-400 mt-1">
+        <div className="rev-card p-5">
+          <div className="text-xs text-[#6B7280] dark:text-[#8E959E]">Saídas & Invest.</div>
+          <div className="font-display text-xl font-bold tabular-nums text-[#E53935] mt-1">
             -{formatEUR(summary.saidasExtra)}
-          </div>
-          <div className="text-[11px] text-stone-600 dark:text-stone-400 mt-1">
-            Invest: {formatEUR(summary.investimentos)} · Emprést.: {formatEUR(summary.emprestimos)}
           </div>
         </div>
       </div>
 
       {/* Main Split: Movements (Left) + Monthly Rollup (Right) */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <section className="xl:col-span-8 ledger-card overflow-hidden">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <section className="xl:col-span-8 rev-card overflow-hidden">
           {/* Kind Tabs */}
           <div className="p-3 border-b border-slate-200/70 dark:border-slate-800 flex gap-1.5 overflow-x-auto">
             {(['saida', 'entrada', 'investimento', 'emprestimo'] as SavingsMovementKind[]).map(
@@ -380,7 +364,7 @@ export const SavingsPage: React.FC = () => {
         </section>
 
         {/* Monthly Savings Rollup */}
-        <section className="xl:col-span-4 ledger-card p-5 sm:p-6 space-y-3">
+        <section className="xl:col-span-4 rev-card p-5 space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="font-bold text-base">Poupança Mensal</h2>
             <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">

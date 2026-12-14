@@ -47,14 +47,14 @@ export const AuthGate: React.FC = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center app-canvas p-4">
-      <div className="w-full max-w-md ledger-card p-7 sm:p-9 space-y-6">
-        <div className="flex flex-col items-center text-center space-y-2.5">
-          <div className="w-14 h-14 rounded-[16px] bg-[#143326] text-[#F7F5F0] flex items-center justify-center font-serif font-semibold text-2xl">
+      <div className="w-full max-w-sm rev-card p-7 space-y-6">
+        <div className="flex flex-col items-center text-center space-y-2">
+          <div className="w-12 h-12 rounded-full bg-[#191C1F] dark:bg-white text-white dark:text-black flex items-center justify-center font-display font-bold text-xl">
             €
           </div>
-          <h1 className="text-3xl tracking-tight">Finanças</h1>
-          <p className="text-xs font-medium text-stone-600 dark:text-stone-400">
-            Patrick & Sofia · Acesso privado com sincronização entre dispositivos
+          <h1 className="text-2xl font-bold tracking-tight">Finanças</h1>
+          <p className="text-xs text-[#6B7280] dark:text-[#8E959E]">
+            Patrick & Sofia · Acesso privado
           </p>
         </div>
 
@@ -63,7 +63,7 @@ export const AuthGate: React.FC = () => {
           type="button"
           onClick={handleGoogle}
           disabled={loadingGoogle}
-          className="pressable w-full flex items-center justify-center gap-3 rounded-[12px] border border-[#E5E0D6] dark:border-[#2C2925] bg-white dark:bg-[#23211E] hover:bg-[#F7F5F0] dark:hover:bg-[#2C2925] font-semibold py-3 text-sm disabled:opacity-50"
+          className="pressable rev-btn-primary w-full flex items-center justify-center gap-3 font-semibold py-3 text-sm disabled:opacity-50"
         >
           <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -130,7 +130,7 @@ export const AuthGate: React.FC = () => {
             <button
               type="submit"
               disabled={loadingLink || !email.trim()}
-              className="pressable w-full flex items-center justify-center gap-2 rounded-[12px] bg-[#14532D] hover:bg-[#166534] dark:bg-emerald-600 disabled:opacity-50 text-white font-semibold py-3 text-sm"
+              className="pressable rev-btn-secondary w-full flex items-center justify-center gap-2 disabled:opacity-50 font-semibold py-3 text-sm"
             >
               <Send className="w-4 h-4" />
               {loadingLink ? 'A enviar...' : 'Enviar link de acesso para o Gmail'}

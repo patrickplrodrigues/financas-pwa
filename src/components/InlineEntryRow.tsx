@@ -55,13 +55,13 @@ export const InlineEntryRow: React.FC<InlineEntryRowProps> = ({
 
   const baseClass =
     variant === 'card'
-      ? 'bg-white dark:bg-[#1A1917] border border-[#E5E0D6] dark:border-[#2C2925]'
-      : 'bg-[#F7F5F0] dark:bg-[#23211E] border border-[#E5E0D6]/80 dark:border-[#2C2925]';
+      ? 'bg-white dark:bg-[#16181A]'
+      : 'bg-[#F2F4F7] dark:bg-[#22252A]';
 
   if (editing) {
     return (
       <div
-        className={`px-3 py-2.5 rounded-[12px] ${baseClass} ring-2 ring-[#14532D]/25 dark:ring-emerald-400/25 border-[#14532D] dark:border-emerald-500 space-y-2`}
+        className={`px-3 py-2.5 rounded-[14px] ${baseClass} ring-2 ring-[#0075EB]/30 space-y-2`}
       >
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-start">
           <input
@@ -80,7 +80,7 @@ export const InlineEntryRow: React.FC<InlineEntryRowProps> = ({
               }
             }}
             placeholder="Descrição"
-            className="sm:col-span-6 rounded-[10px] border border-[#E5E0D6] dark:border-[#2C2925] bg-white dark:bg-[#1A1917] px-2.5 py-2 text-xs sm:text-sm"
+            className="sm:col-span-6 rounded-[10px] bg-white dark:bg-[#16181A] px-2.5 py-2 text-xs sm:text-sm"
           />
           <AmountInput
             value={amountDraft}
@@ -96,7 +96,7 @@ export const InlineEntryRow: React.FC<InlineEntryRowProps> = ({
               type="button"
               onClick={commitEdit}
               disabled={!parsed.ok}
-              className="pressable min-w-9 min-h-9 rounded-[10px] bg-[#14532D] hover:bg-[#166534] dark:bg-emerald-600 disabled:opacity-40 text-white flex items-center justify-center"
+              className="pressable rev-btn-primary min-w-9 min-h-9 disabled:opacity-40 flex items-center justify-center"
               title="Guardar (Enter)"
               aria-label="Guardar alterações"
             >
@@ -105,7 +105,7 @@ export const InlineEntryRow: React.FC<InlineEntryRowProps> = ({
             <button
               type="button"
               onClick={cancelEdit}
-              className="pressable min-w-9 min-h-9 rounded-[10px] bg-[#E5E0D6] dark:bg-[#2C2925] text-[#181715] dark:text-[#F4F2EC] flex items-center justify-center"
+              className="pressable rev-btn-secondary min-w-9 min-h-9 flex items-center justify-center"
               title="Cancelar (Esc)"
               aria-label="Cancelar edição"
             >
@@ -119,10 +119,10 @@ export const InlineEntryRow: React.FC<InlineEntryRowProps> = ({
 
   const amountColorClass = signedAmount
     ? entry.amount >= 0
-      ? 'text-[#14532D] dark:text-emerald-400'
-      : 'text-rose-700 dark:text-rose-400'
+      ? 'text-[#00A86B] dark:text-[#22C55E]'
+      : 'text-[#E53935]'
     : entry.amount < 0
-    ? 'text-[#14532D] dark:text-emerald-400'
+    ? 'text-[#00A86B] dark:text-[#22C55E]'
     : '';
 
   const formattedAmount =
@@ -131,27 +131,27 @@ export const InlineEntryRow: React.FC<InlineEntryRowProps> = ({
   return (
     <div
       onDoubleClick={startEdit}
-      className={`flex items-center justify-between gap-2 pl-3.5 pr-1.5 py-1.5 rounded-[12px] ${baseClass} text-xs sm:text-sm`}
+      className={`flex items-center justify-between gap-2 pl-3.5 pr-1.5 py-1.5 rounded-[14px] ${baseClass} text-xs sm:text-sm`}
     >
       <div className="min-w-0 py-1">
         <div className="font-medium truncate">{entry.label}</div>
         {entry.expression && (
-          <div className="text-[11px] text-stone-600 dark:text-stone-400 font-mono truncate">
+          <div className="text-[11px] text-[#6B7280] dark:text-[#8E959E] font-mono truncate">
             ={entry.expression}
           </div>
         )}
         {showDate && entry.date && (
-          <div className="text-[11px] text-stone-600 dark:text-stone-400">{entry.date}</div>
+          <div className="text-[11px] text-[#6B7280] dark:text-[#8E959E]">{entry.date}</div>
         )}
       </div>
-      <div className="flex items-center gap-1 shrink-0">
-        <span className={`font-bold tabular-nums mr-1.5 ${amountColorClass}`}>
+      <div className="flex items-center gap-0.5 shrink-0">
+        <span className={`font-semibold tabular-nums mr-1.5 ${amountColorClass}`}>
           {formattedAmount}
         </span>
         <button
           type="button"
           onClick={startEdit}
-          className="pressable min-w-9 min-h-9 rounded-[10px] flex items-center justify-center text-stone-600 dark:text-stone-400 hover:bg-[#EAE6DC] dark:hover:bg-[#2C2925] hover:text-[#14532D] dark:hover:text-emerald-400"
+          className="pressable min-w-9 min-h-9 rounded-full flex items-center justify-center text-[#6B7280] dark:text-[#8E959E] hover:bg-black/5 dark:hover:bg-white/10"
           title="Editar"
           aria-label={`Editar ${entry.label}`}
         >
@@ -161,7 +161,7 @@ export const InlineEntryRow: React.FC<InlineEntryRowProps> = ({
           <button
             type="button"
             onClick={onDelete}
-            className="pressable min-w-9 min-h-9 rounded-[10px] flex items-center justify-center text-stone-500 dark:text-stone-400 hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-400"
+            className="pressable min-w-9 min-h-9 rounded-full flex items-center justify-center text-[#6B7280] dark:text-[#8E959E] hover:bg-[#E53935]/10 hover:text-[#E53935]"
             title="Apagar"
             aria-label={`Apagar ${entry.label}`}
           >

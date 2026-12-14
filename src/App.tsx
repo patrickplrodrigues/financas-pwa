@@ -3,6 +3,7 @@ import { AnimatePresence, motion, MotionConfig } from 'motion/react';
 import { FinanceProvider, useFinance } from './store/FinanceContext';
 import { ToastProvider } from './components/ToastProvider';
 import { Layout, type NavTab } from './components/Layout';
+import { QuickAddModal } from './components/QuickAddModal';
 import { AuthGate } from './components/AuthGate';
 import { isSupabaseConfigured } from './lib/supabase';
 import { APPLE_SPRING_SNAPPY } from './lib/motion';
@@ -32,6 +33,7 @@ function getTabFromHash(): NavTab {
 
 function AppShell() {
   const [activeTab, setActiveTabState] = useState<NavTab>(getTabFromHash);
+  const [quickAddOpen, setQuickAddOpen] = useState(false);
   const { syncStatus } = useFinance();
 
   const setActiveTab = useCallback((tab: NavTab) => {
@@ -51,15 +53,31 @@ function AppShell() {
     };
   }, []);
 
+  // Global shortcut "N" to open Quick Add
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) {
+        return;
+      }
+      if (e.key === 'n' || e.key === 'N') {
+        e.preventDefault();
+        setQuickAddOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   if (isSupabaseConfigured && syncStatus.loadingCloud) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center app-canvas gap-3">
-        <div className="w-12 h-12 rounded-[14px] bg-[#14532D] text-[#F7F5F0] flex items-center justify-center font-serif font-semibold text-xl animate-pulse">
+        <div className="w-11 h-11 rounded-full bg-[#191C1F] dark:bg-white text-white dark:text-black flex items-center justify-center font-display font-bold text-lg animate-pulse">
           €
         </div>
-        <p className="text-sm font-medium text-stone-600 dark:text-stone-400">
-          A carregar os dados da conta...
-        </p>
+        <p className="text-sm text-[#6B7280] dark:text-[#8E959E]">A carregar...</p>
       </div>
     );
   }
@@ -69,16 +87,25 @@ function AppShell() {
   }
 
   return (
-    <Layout activeTab={activeTab} onSelectTab={setActiveTab}>
+    <Layout
+      activeTab={activeTab}
+      onSelectTab={setActiveTab}
+      onOpenQuickAdd={() => setQuickAddOpen(true)}
+    >
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={activeTab}
-          initial={{ opacity: 0, y: 4 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={APPLE_SPRING_SNAPPY}
         >
-          {activeTab === 'dashboard' && <DashboardPage onNavigate={setActiveTab} />}
+          {activeTab === 'dashboard' && (
+            <DashboardPage
+              onNavigate={setActiveTab}
+              onOpenQuickAdd={() => setQuickAddOpen(true)}
+            />
+          )}
           {activeTab === 'monthly' && <MonthlyPage onNavigate={setActiveTab} />}
           {activeTab === 'annual' && <AnnualGridPage onNavigate={setActiveTab} />}
           {activeTab === 'savings' && <SavingsPage />}
@@ -87,6 +114,7 @@ function AppShell() {
           {activeTab === 'settings' && <SettingsPage />}
         </motion.div>
       </AnimatePresence>
+      <QuickAddModal open={quickAddOpen} onClose={() => setQuickAddOpen(false)} />
     </Layout>
   );
 }

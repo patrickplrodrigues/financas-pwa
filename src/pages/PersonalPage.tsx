@@ -174,11 +174,11 @@ export const PersonalPage: React.FC = () => {
       </div>
 
       {/* Top KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="ledger-card p-4 sm:p-5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="rev-card p-4">
           <label
             htmlFor="personal-allowance"
-            className="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1"
+            className="block text-xs text-[#6B7280] dark:text-[#8E959E] mb-1"
           >
             Valor Mensal ({MONTHS_SHORT_PT[mIdx]})
           </label>
@@ -189,52 +189,49 @@ export const PersonalPage: React.FC = () => {
               step="0.01"
               value={personalMonth.allowance}
               onChange={(e) => updatePersonalAllowance(partner, mIdx, Number(e.target.value) || 0)}
-              className="w-24 bg-[#F7F5F0] dark:bg-[#23211E] border border-[#E5E0D6] dark:border-[#2C2925] rounded-[10px] px-2.5 py-1 font-display text-lg font-bold tabular-nums"
+              className="w-24 bg-[#F2F4F7] dark:bg-[#22252A] rounded-[10px] px-2.5 py-1 font-display text-lg font-bold tabular-nums"
             />
-            <span className="text-sm font-bold text-stone-600 dark:text-stone-400">€</span>
+            <span className="text-sm font-bold text-[#6B7280] dark:text-[#8E959E]">€</span>
           </div>
         </div>
 
-        <div className="ledger-card p-4 sm:p-5">
-          <div className="text-xs font-medium text-stone-600 dark:text-stone-400">
-            Gasto Total ({MONTHS_SHORT_PT[mIdx]})
+        <div className="rev-card p-4">
+          <div className="text-xs text-[#6B7280] dark:text-[#8E959E]">
+            Gasto ({MONTHS_SHORT_PT[mIdx]})
           </div>
-          <div className="font-display text-xl sm:text-2xl font-bold tabular-nums mt-1">
+          <div className="font-display text-xl font-bold tabular-nums mt-1">
             {formatEUR(monthTotals.gastoTotal)}
           </div>
         </div>
 
-        <div className="ledger-card p-4 sm:p-5">
-          <div className="text-xs font-medium text-stone-600 dark:text-stone-400">
-            Sobra do Mês ({MONTHS_SHORT_PT[mIdx]})
+        <div className="rev-card p-4">
+          <div className="text-xs text-[#6B7280] dark:text-[#8E959E]">
+            Sobra ({MONTHS_SHORT_PT[mIdx]})
           </div>
           <div
-            className={`font-display text-xl sm:text-2xl font-bold tabular-nums mt-1 ${
+            className={`font-display text-xl font-bold tabular-nums mt-1 ${
               monthTotals.valorAtual >= 0
-                ? 'text-[#14532D] dark:text-emerald-400'
-                : 'text-rose-700 dark:text-rose-400'
+                ? 'text-[#00A86B] dark:text-[#22C55E]'
+                : 'text-[#E53935]'
             }`}
           >
             {formatEUR(monthTotals.valorAtual)}
           </div>
         </div>
 
-        <div className="ledger-hero p-4 sm:p-5">
-          <div className="text-xs font-semibold text-emerald-200/85">
+        <div className="rev-card p-4">
+          <div className="text-xs text-[#6B7280] dark:text-[#8E959E]">
             Sobra Anual ({yearData.year})
           </div>
-          <div className="font-display text-xl sm:text-2xl font-bold tabular-nums mt-1">
+          <div className="font-display text-xl font-bold tabular-nums text-[#00A86B] dark:text-[#22C55E] mt-1">
             {formatEUR(annualTotals.totalSobra)}
-          </div>
-          <div className="text-[11px] text-emerald-100/75 tabular-nums mt-0.5">
-            Total gasto: {formatEUR(annualTotals.totalGasto)}
           </div>
         </div>
       </div>
 
       {/* Main Split: Monthly Gastos (Left) + Annual Sobra Table (Right) */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <section className="xl:col-span-7 ledger-card overflow-hidden">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <section className="xl:col-span-7 rev-card overflow-hidden">
           <div className="px-5 py-4 border-b border-[#E5E0D6] dark:border-[#2C2925]">
             <h2 className="font-bold text-base">
               Gastos — {MONTHS_PT[mIdx]} ({partner === 'patrick' ? 'Patrick' : 'Sofia'})
@@ -310,7 +307,7 @@ export const PersonalPage: React.FC = () => {
         </section>
 
         {/* Annual Sobra Table with Column Headers (F18) */}
-        <section className="xl:col-span-5 ledger-card p-5 sm:p-6">
+        <section className="xl:col-span-5 rev-card p-5">
           <h2 className="font-bold text-base mb-3">Sobra Mensal ({yearData.year})</h2>
           <div className="flex items-center justify-between px-2 pb-2 text-[11px] font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-400 border-b border-[#E5E0D6] dark:border-[#2C2925]">
             <span>Mês</span>
@@ -398,7 +395,7 @@ export const PersonalPage: React.FC = () => {
             const total = getSideLedgerTotal(ledger);
             const inp = ledgerInputs[ledger.id] || { label: '', amount: '' };
             return (
-              <div key={ledger.id} className="ledger-card overflow-hidden">
+              <div key={ledger.id} className="rev-card overflow-hidden">
                 <div className="px-5 py-4 border-b border-[#E5E0D6] dark:border-[#2C2925] flex items-center justify-between">
                   <div>
                     <div className="font-bold text-base">{ledger.name}</div>

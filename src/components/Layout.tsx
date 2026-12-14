@@ -1,11 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { motion } from 'motion/react';
 import {
   AlertCircle,
   CalendarDays,
-  Cloud,
-  CloudOff,
-  LayoutDashboard,
+  Home,
   Moon,
   PiggyBank,
   Plane,
@@ -19,7 +17,6 @@ import {
 import { useFinance } from '../store/FinanceContext';
 import { useToast } from './ToastProvider';
 import { APPLE_SPRING_SNAPPY, triggerHaptic } from '../lib/motion';
-import { QuickAddModal } from './QuickAddModal';
 
 export type NavTab =
   | 'dashboard'
@@ -33,55 +30,38 @@ export type NavTab =
 interface LayoutProps {
   activeTab: NavTab;
   onSelectTab: (tab: NavTab) => void;
+  onOpenQuickAdd: () => void;
   children: React.ReactNode;
 }
 
-const NAV_ITEMS: {
+const PRIMARY_NAV: {
   id: NavTab;
   label: string;
-  shortLabel: string;
   icon: React.FC<{ className?: string }>;
 }[] = [
-  { id: 'dashboard', label: 'Resumo', shortLabel: 'Resumo', icon: LayoutDashboard },
-  { id: 'monthly', label: 'Mensal', shortLabel: 'Mensal', icon: CalendarDays },
-  { id: 'annual', label: 'Grelha Anual', shortLabel: 'Anual', icon: Table2 },
-  { id: 'savings', label: 'Poupança', shortLabel: 'Poupança', icon: PiggyBank },
-  { id: 'personal', label: 'Particulares', shortLabel: 'Pessoal', icon: User },
-  { id: 'trips', label: 'Viagens & Eventos', shortLabel: 'Viagens', icon: Plane },
-  { id: 'settings', label: 'Definições', shortLabel: 'Definições', icon: Settings },
+  { id: 'dashboard', label: 'Início', icon: Home },
+  { id: 'monthly', label: 'Mês', icon: CalendarDays },
+  { id: 'savings', label: 'Poupança', icon: PiggyBank },
+  { id: 'personal', label: 'Pessoal', icon: User },
+  { id: 'trips', label: 'Viagens', icon: Plane },
 ];
 
-export const Layout: React.FC<LayoutProps> = ({ activeTab, onSelectTab, children }) => {
+export const Layout: React.FC<LayoutProps> = ({
+  activeTab,
+  onSelectTab,
+  onOpenQuickAdd,
+  children,
+}) => {
   const {
     state,
     theme,
     toggleTheme,
     syncStatus,
     setActiveYear,
-    setActiveUser,
     createFiscalYear,
     pushStateToSupabase,
   } = useFinance();
   const { showToast } = useToast();
-  const [quickAddOpen, setQuickAddOpen] = useState(false);
-
-  // Global keyboard shortcut "N" to open Quick Add when not typing in an input (F21)
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const target = e.target as HTMLElement | null;
-      const tag = target?.tagName?.toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) {
-        return;
-      }
-      if (e.key === 'n' || e.key === 'N') {
-        e.preventDefault();
-        setQuickAddOpen(true);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
 
   const availableYears = Object.keys(state.years)
     .map(Number)
@@ -89,141 +69,109 @@ export const Layout: React.FC<LayoutProps> = ({ activeTab, onSelectTab, children
 
   const handleCreateNextYear = () => {
     const nextYear = Math.max(...availableYears) + 1;
-    if (!window.confirm(`Criar o ano fiscal ${nextYear} com base nas categorias atuais?`)) {
-      return;
-    }
+    if (!window.confirm(`Criar o ano fiscal ${nextYear}?`)) return;
     createFiscalYear(nextYear);
-    showToast({ message: `Ano ${nextYear} criado com sucesso.`, tone: 'success' });
+    showToast({ message: `Ano ${nextYear} criado.`, tone: 'success' });
   };
 
   const handleRetrySync = async () => {
     const err = await pushStateToSupabase();
     if (err) {
-      showToast({ message: `Falha ao sincronizar: ${err}`, tone: 'error' });
+      showToast({ message: `Erro ao sincronizar: ${err}`, tone: 'error' });
     } else {
-      showToast({ message: 'Dados sincronizados com sucesso.', tone: 'success' });
+      showToast({ message: 'Sincronizado.', tone: 'success' });
     }
   };
 
-  const renderSyncBadge = (compact = false) => {
+  const renderSyncDot = (withLabel = false) => {
     if (syncStatus.error) {
       return (
         <button
           type="button"
           role="alert"
           onClick={handleRetrySync}
-          className="pressable inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700 dark:text-rose-400 hover:underline"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#E53935]"
           title={syncStatus.error}
         >
-          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-          <span>{compact ? 'Erro sync' : 'Erro · Tentar novamente'}</span>
+          <AlertCircle className="w-3.5 h-3.5" />
+          <span>{withLabel ? 'Erro · Tentar' : 'Erro'}</span>
         </button>
       );
     }
     if (syncStatus.syncing) {
       return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700 dark:text-amber-400">
-          <RefreshCw className="w-3.5 h-3.5 animate-spin shrink-0" />
-          {!compact && <span>A sincronizar…</span>}
+        <span className="inline-flex items-center gap-1.5 text-xs text-[#6B7280] dark:text-[#8E959E]">
+          <RefreshCw className="w-3 h-3 animate-spin" />
+          {withLabel && <span>A guardar…</span>}
         </span>
       );
     }
     if (syncStatus.mode === 'supabase' && syncStatus.householdId) {
       return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#14532D] dark:text-emerald-400">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#15803D] dark:bg-emerald-400" />
-          <Cloud className="w-3.5 h-3.5 shrink-0" />
-          {!compact && <span>Sincronizado</span>}
+        <span
+          className="inline-flex items-center gap-1.5 text-xs text-[#6B7280] dark:text-[#8E959E]"
+          title="Sincronizado na cloud"
+        >
+          <span className="w-2 h-2 rounded-full bg-[#00A86B]" />
+          {withLabel && <span>Sincronizado</span>}
         </span>
       );
     }
-    return (
-      <span className="inline-flex items-center gap-1.5 text-xs text-stone-600 dark:text-stone-400">
-        <CloudOff className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-        {!compact && <span>Modo local</span>}
-      </span>
-    );
+    return null;
   };
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row app-canvas text-[#181715] dark:text-[#F4F2EC]">
-      {/* Desktop Sidebar — calm editorial ledger navigation */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 border-r border-[#E5E0D6] dark:border-[#2C2925] bg-[#FFFFFF] dark:bg-[#1A1917] z-30">
-        <div className="px-5 py-5 flex items-center gap-3 border-b border-[#E5E0D6] dark:border-[#2C2925]">
-          <div className="w-9 h-9 rounded-[11px] bg-[#143326] text-[#F7F5F0] flex items-center justify-center font-serif font-semibold text-lg">
-            €
-          </div>
-          <div>
-            <div className="font-serif font-semibold text-lg leading-tight tracking-tight">
-              Finanças
+    <div className="min-h-screen flex flex-col lg:flex-row app-canvas text-[#191C1F] dark:text-white">
+      {/* Minimalist Desktop Sidebar */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-60 lg:fixed lg:inset-y-0 bg-white dark:bg-[#0D0E10] border-r border-black/[0.06] dark:border-white/[0.06] z-30 px-4 py-6">
+        <div className="flex items-center justify-between px-2 mb-6">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-full bg-[#191C1F] dark:bg-white text-white dark:text-black flex items-center justify-center font-display font-bold text-sm">
+              €
             </div>
-            <div className="text-xs text-stone-600 dark:text-stone-400">Patrick & Sofia</div>
+            <span className="font-display font-bold text-base tracking-tight">Finanças</span>
           </div>
+          {renderSyncDot(false)}
         </div>
 
-        {/* Year + Partner Controls */}
-        <div className="p-4 space-y-2.5 border-b border-[#E5E0D6] dark:border-[#2C2925]">
-          <div className="flex items-center gap-1.5">
-            <select
-              aria-label="Selecionar ano fiscal"
-              value={state.activeYear}
-              onChange={(e) => setActiveYear(Number(e.target.value))}
-              className="flex-1 rounded-[10px] border border-[#E5E0D6] dark:border-[#2C2925] bg-[#F7F5F0] dark:bg-[#23211E] px-3 py-2 text-sm font-semibold tabular-nums"
-            >
-              {availableYears.map((y) => (
-                <option key={y} value={y}>
-                  Ano {y}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              onClick={handleCreateNextYear}
-              title="Criar próximo ano fiscal"
-              aria-label="Criar próximo ano fiscal"
-              className="pressable p-2 rounded-[10px] border border-[#E5E0D6] dark:border-[#2C2925] hover:bg-[#F1EEE7] dark:hover:bg-[#23211E] text-stone-700 dark:text-stone-300"
-            >
-              <Plus className="w-4 h-4" />
-            </button>
-          </div>
-
-          <div
-            className="relative grid grid-cols-2 gap-1 p-1 rounded-[10px] bg-[#F1EEE7] dark:bg-[#23211E]"
-            title="Define quem regista novos movimentos e a conta aberta em Particulares"
+        {/* Year pill */}
+        <div className="flex items-center gap-1.5 mb-5">
+          <select
+            aria-label="Selecionar ano"
+            value={state.activeYear}
+            onChange={(e) => setActiveYear(Number(e.target.value))}
+            className="flex-1 rounded-full bg-[#F2F4F7] dark:bg-[#1C1E21] px-3.5 py-2 text-xs font-semibold tabular-nums"
           >
-            {(['patrick', 'sofia'] as const).map((u) => {
-              const active = state.activeUser === u;
-              return (
-                <button
-                  key={u}
-                  type="button"
-                  onClick={() => {
-                    setActiveUser(u);
-                    triggerHaptic('light');
-                  }}
-                  className={`pressable relative z-10 py-1.5 text-xs font-semibold rounded-[8px] transition-colors capitalize ${
-                    active
-                      ? 'text-[#14532D] dark:text-emerald-400'
-                      : 'text-stone-600 dark:text-stone-400 hover:text-[#181715] dark:hover:text-[#F4F2EC]'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="sidebar-user-pill"
-                      transition={APPLE_SPRING_SNAPPY}
-                      className="absolute inset-0 -z-10 rounded-[8px] bg-white dark:bg-[#1A1917] border border-[#E5E0D6] dark:border-[#2C2925]"
-                    />
-                  )}
-                  {u}
-                </button>
-              );
-            })}
-          </div>
+            {availableYears.map((y) => (
+              <option key={y} value={y}>
+                Ano {y}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={handleCreateNextYear}
+            title="Criar próximo ano"
+            aria-label="Criar próximo ano"
+            className="pressable w-8 h-8 rounded-full bg-[#F2F4F7] dark:bg-[#1C1E21] flex items-center justify-center text-[#6B7280] dark:text-[#8E959E] hover:text-[#191C1F] dark:hover:text-white"
+          >
+            <Plus className="w-3.5 h-3.5" />
+          </button>
         </div>
 
-        {/* Navigation Links */}
-        <nav aria-label="Navegação principal" className="flex-1 p-3 space-y-0.5 overflow-y-auto">
-          {NAV_ITEMS.map((item) => {
+        {/* Primary CTA */}
+        <button
+          type="button"
+          onClick={onOpenQuickAdd}
+          className="pressable rev-btn-primary w-full py-2.5 px-4 text-sm font-semibold flex items-center justify-center gap-2 mb-6"
+        >
+          <Plus className="w-4 h-4" />
+          Adicionar
+        </button>
+
+        {/* Core 5 Nav */}
+        <nav aria-label="Navegação principal" className="flex-1 space-y-1">
+          {PRIMARY_NAV.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
             return (
@@ -232,68 +180,71 @@ export const Layout: React.FC<LayoutProps> = ({ activeTab, onSelectTab, children
                 type="button"
                 aria-current={active ? 'page' : undefined}
                 onClick={() => onSelectTab(item.id)}
-                className={`pressable relative w-full flex items-center gap-3 px-3.5 py-2.5 rounded-[10px] text-sm font-medium transition-colors ${
+                className={`pressable w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-sm transition-colors ${
                   active
-                    ? 'text-[#14532D] dark:text-emerald-400 font-semibold'
-                    : 'text-stone-600 dark:text-stone-400 hover:bg-[#F1EEE7] dark:hover:bg-[#23211E] hover:text-[#181715] dark:hover:text-[#F4F2EC]'
+                    ? 'bg-[#F2F4F7] dark:bg-[#1C1E21] font-semibold text-[#191C1F] dark:text-white'
+                    : 'text-[#6B7280] dark:text-[#8E959E] hover:text-[#191C1F] dark:hover:text-white'
                 }`}
               >
-                {active && (
-                  <motion.span
-                    layoutId="sidebar-nav-active"
-                    transition={APPLE_SPRING_SNAPPY}
-                    className="absolute inset-0 -z-10 rounded-[10px] bg-[#14532D]/10 dark:bg-emerald-400/12"
-                  />
-                )}
                 <Icon className="w-4 h-4 shrink-0" />
                 <span>{item.label}</span>
               </button>
             );
           })}
-        </nav>
 
-        {/* Bottom Actions */}
-        <div className="p-4 border-t border-[#E5E0D6] dark:border-[#2C2925] space-y-3">
-          <button
-            type="button"
-            onClick={() => setQuickAddOpen(true)}
-            className="pressable w-full flex items-center justify-between px-4 rounded-[12px] bg-[#14532D] hover:bg-[#166534] dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white font-semibold py-2.5 text-sm"
-          >
-            <span className="inline-flex items-center gap-2">
-              <Plus className="w-4 h-4" />
-              Registo Rápido
-            </span>
-            <kbd className="text-[11px] font-mono opacity-75 px-1.5 py-0.5 rounded bg-white/15">
-              N
-            </kbd>
-          </button>
-
-          <div className="flex items-center justify-between px-0.5">
-            {renderSyncBadge(false)}
+          <div className="pt-4 mt-4 border-t border-black/[0.06] dark:border-white/[0.06] space-y-1">
             <button
               type="button"
-              onClick={toggleTheme}
-              className="pressable p-2 rounded-[10px] hover:bg-[#F1EEE7] dark:hover:bg-[#23211E] text-stone-600 dark:text-stone-400"
-              title="Alternar tema claro/escuro"
-              aria-label="Alternar tema claro ou escuro"
+              onClick={() => onSelectTab('annual')}
+              className={`pressable w-full flex items-center gap-3 px-3.5 py-2 rounded-full text-sm transition-colors ${
+                activeTab === 'annual'
+                  ? 'bg-[#F2F4F7] dark:bg-[#1C1E21] font-semibold text-[#191C1F] dark:text-white'
+                  : 'text-[#6B7280] dark:text-[#8E959E] hover:text-[#191C1F] dark:hover:text-white'
+              }`}
             >
-              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              <Table2 className="w-4 h-4 shrink-0" />
+              <span>Grelha Anual</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelectTab('settings')}
+              className={`pressable w-full flex items-center gap-3 px-3.5 py-2 rounded-full text-sm transition-colors ${
+                activeTab === 'settings'
+                  ? 'bg-[#F2F4F7] dark:bg-[#1C1E21] font-semibold text-[#191C1F] dark:text-white'
+                  : 'text-[#6B7280] dark:text-[#8E959E] hover:text-[#191C1F] dark:hover:text-white'
+              }`}
+            >
+              <Settings className="w-4 h-4 shrink-0" />
+              <span>Definições</span>
             </button>
           </div>
+        </nav>
+
+        {/* Footer */}
+        <div className="pt-4 flex items-center justify-between px-2">
+          {renderSyncDot(true)}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="pressable p-2 rounded-full text-[#6B7280] dark:text-[#8E959E] hover:bg-[#F2F4F7] dark:hover:bg-[#1C1E21]"
+            aria-label="Alternar tema"
+          >
+            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
         </div>
       </aside>
 
-      {/* Mobile Header */}
-      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-2.5 chrome-bar border-b">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-[10px] bg-[#143326] text-[#F7F5F0] flex items-center justify-center font-serif font-semibold text-base">
+      {/* Ultra-clean Mobile Header */}
+      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 chrome-bar">
+        <div className="flex items-center gap-2.5">
+          <div className="w-7 h-7 rounded-full bg-[#191C1F] dark:bg-white text-white dark:text-black flex items-center justify-center font-display font-bold text-xs">
             €
           </div>
           <select
-            aria-label="Selecionar ano fiscal"
+            aria-label="Selecionar ano"
             value={state.activeYear}
             onChange={(e) => setActiveYear(Number(e.target.value))}
-            className="rounded-[10px] border border-[#E5E0D6] dark:border-[#2C2925] bg-white dark:bg-[#1A1917] px-2.5 py-1 text-sm font-bold tabular-nums"
+            className="rounded-full bg-white dark:bg-[#16181A] px-3 py-1 text-xs font-semibold tabular-nums"
           >
             {availableYears.map((y) => (
               <option key={y} value={y}>
@@ -301,25 +252,14 @@ export const Layout: React.FC<LayoutProps> = ({ activeTab, onSelectTab, children
               </option>
             ))}
           </select>
-          {renderSyncBadge(true)}
+          {renderSyncDot(false)}
         </div>
 
         <div className="flex items-center gap-1">
           <button
             type="button"
-            onClick={() => onSelectTab('annual')}
-            className={`pressable px-2.5 py-1.5 rounded-full text-xs font-semibold ${
-              activeTab === 'annual'
-                ? 'bg-[#14532D] text-white dark:bg-emerald-600'
-                : 'text-stone-600 dark:text-stone-300 hover:bg-[#EAE6DC] dark:hover:bg-[#23211E]'
-            }`}
-          >
-            Anual
-          </button>
-          <button
-            type="button"
             onClick={toggleTheme}
-            className="pressable p-2 rounded-full text-stone-600 dark:text-stone-400"
+            className="pressable p-2 rounded-full text-[#6B7280] dark:text-[#8E959E]"
             aria-label="Alternar tema"
           >
             {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -329,8 +269,8 @@ export const Layout: React.FC<LayoutProps> = ({ activeTab, onSelectTab, children
             onClick={() => onSelectTab('settings')}
             className={`pressable p-2 rounded-full ${
               activeTab === 'settings'
-                ? 'text-[#14532D] dark:text-emerald-400 bg-[#14532D]/10'
-                : 'text-stone-600 dark:text-stone-400'
+                ? 'text-[#191C1F] dark:text-white bg-black/5 dark:bg-white/10'
+                : 'text-[#6B7280] dark:text-[#8E959E]'
             }`}
             aria-label="Definições"
           >
@@ -339,68 +279,59 @@ export const Layout: React.FC<LayoutProps> = ({ activeTab, onSelectTab, children
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 lg:pl-64 pb-28 lg:pb-12">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-6 lg:py-9">{children}</div>
+      {/* Main Content — generous breathing room, centered max-w-3xl/4xl feel */}
+      <main className="flex-1 lg:pl-60 pb-28 lg:pb-12">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-5 lg:py-8">{children}</div>
       </main>
 
-      {/* Mobile Floating Quick Add */}
-      <motion.button
-        type="button"
-        whileTap={{ scale: 0.93 }}
-        transition={APPLE_SPRING_SNAPPY}
-        onClick={() => {
-          triggerHaptic('light');
-          setQuickAddOpen(true);
-        }}
-        aria-label="Novo registo rápido"
-        className="lg:hidden fixed right-4 bottom-24 z-40 w-13 h-13 rounded-full bg-[#14532D] dark:bg-emerald-600 text-white shadow-lg flex items-center justify-center"
-      >
-        <Plus className="w-6 h-6" />
-      </motion.button>
+      {/* Mobile Floating Quick Add (only on non-Home screens where + isn't already hero) */}
+      {activeTab !== 'dashboard' && (
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.92 }}
+          transition={APPLE_SPRING_SNAPPY}
+          onClick={() => {
+            triggerHaptic('light');
+            onOpenQuickAdd();
+          }}
+          aria-label="Adicionar registo"
+          className="lg:hidden fixed right-4 bottom-20 z-40 w-12 h-12 rounded-full rev-btn-primary shadow-lg flex items-center justify-center"
+        >
+          <Plus className="w-5 h-5" />
+        </motion.button>
+      )}
 
-      {/* Mobile Bottom Nav */}
+      {/* Clean Revolut Bottom Navigation */}
       <nav
         aria-label="Navegação móvel"
-        className="lg:hidden fixed inset-x-3 z-30 rounded-[20px] chrome-bar border px-1.5 py-1.5 shadow-sm"
-        style={{ bottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 chrome-bar border-t pb-safe"
       >
-        <div className="grid grid-cols-5 gap-0.5">
-          {(['dashboard', 'monthly', 'savings', 'personal', 'trips'] as NavTab[]).map((id) => {
-            const item = NAV_ITEMS.find((n) => n.id === id)!;
+        <div className="grid grid-cols-5 px-2 pt-1.5">
+          {PRIMARY_NAV.map((item) => {
             const Icon = item.icon;
-            const active = activeTab === id;
+            const active = activeTab === item.id;
             return (
               <button
-                key={id}
+                key={item.id}
                 type="button"
                 aria-current={active ? 'page' : undefined}
                 onClick={() => {
                   triggerHaptic('light');
-                  onSelectTab(id);
+                  onSelectTab(item.id);
                 }}
-                className={`pressable relative flex flex-col items-center gap-0.5 py-1.5 rounded-[14px] transition-colors ${
+                className={`pressable flex flex-col items-center gap-1 py-1.5 transition-colors ${
                   active
-                    ? 'text-[#14532D] dark:text-emerald-400 font-bold'
-                    : 'text-stone-600 dark:text-stone-400'
+                    ? 'text-[#191C1F] dark:text-white font-semibold'
+                    : 'text-[#6B7280] dark:text-[#8E959E]'
                 }`}
               >
-                {active && (
-                  <motion.span
-                    layoutId="mobile-dock-active"
-                    transition={APPLE_SPRING_SNAPPY}
-                    className="absolute inset-0.5 -z-10 rounded-[12px] bg-[#14532D]/10 dark:bg-emerald-400/14"
-                  />
-                )}
                 <Icon className="w-5 h-5" />
-                <span className="text-[10px] tracking-wide">{item.shortLabel}</span>
+                <span className="text-[10px]">{item.label}</span>
               </button>
             );
           })}
         </div>
       </nav>
-
-      <QuickAddModal open={quickAddOpen} onClose={() => setQuickAddOpen(false)} />
     </div>
   );
 };

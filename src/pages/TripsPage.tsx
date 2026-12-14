@@ -179,24 +179,24 @@ export const TripsPage: React.FC = () => {
           return (
             <div className="space-y-5">
               {/* Trip Summary Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="ledger-hero p-5">
-                  <div className="text-xs font-semibold text-emerald-200/85">Total da Viagem</div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div className="rev-card p-5">
+                  <div className="text-xs text-[#6B7280] dark:text-[#8E959E]">Total da Viagem</div>
                   <div className="font-display text-2xl sm:text-3xl font-bold tabular-nums mt-1">
                     {formatEUR(totals.total)}
                   </div>
                 </div>
 
-                <div className="ledger-card p-5">
-                  <div className="text-xs font-medium text-stone-600 dark:text-stone-400">
+                <div className="rev-card p-5">
+                  <div className="text-xs text-[#6B7280] dark:text-[#8E959E]">
                     Valor por Pessoa
                   </div>
-                  <div className="font-display text-2xl sm:text-3xl font-bold tabular-nums text-[#14532D] dark:text-emerald-400 mt-1">
+                  <div className="font-display text-2xl sm:text-3xl font-bold tabular-nums text-[#0075EB] dark:text-[#3B9EFF] mt-1">
                     {formatEUR(totals.perPerson)}
                   </div>
                 </div>
 
-                <div className="ledger-card p-5 flex items-center justify-between">
+                <div className="rev-card p-5 flex items-center justify-between">
                   <div>
                     <label
                       htmlFor="trip-split-count"
@@ -232,7 +232,7 @@ export const TripsPage: React.FC = () => {
               </div>
 
               {/* Add Expense Form + Table */}
-              <div className="ledger-card overflow-hidden">
+              <div className="rev-card overflow-hidden">
                 <form
                   onSubmit={handleAddItem}
                   className="p-4 bg-slate-50/70 dark:bg-slate-950/40 border-b border-slate-200/70 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start"
