@@ -1,0 +1,9 @@
+node_modules
+dist
+scripts
+supabase
+.env
+.env.local
+src/data/seedData.json
+src/**/*.test.ts
+README.md
