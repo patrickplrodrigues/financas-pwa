@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Check, Pencil, Plane, Plus, Trash2, Users, X } from 'lucide-react';
 import { useFinance } from '../store/FinanceContext';
 import { useToast } from '../components/ToastProvider';
@@ -113,7 +113,7 @@ export const TripsPage: React.FC = () => {
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
             Viagens & Eventos
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-[#6B7280] dark:text-[#8E959E]">
             Divisão automática de despesas por pessoa e controlo de quem deve
           </p>
         </div>
@@ -125,10 +125,10 @@ export const TripsPage: React.FC = () => {
             value={newTripName}
             onChange={(e) => setNewTripName(e.target.value)}
             placeholder="Nova viagem (ex: Berlim 2027)"
-            className="rounded-[10px] border border-[#E5E0D6] dark:border-[#2C2925] bg-white dark:bg-[#1A1917] px-3 py-2 text-sm"
+            className="rounded-[10px] border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#16181A] px-3 py-2 text-sm"
           />
-          <div className="flex items-center gap-1.5 rounded-[10px] border border-[#E5E0D6] dark:border-[#2C2925] bg-white dark:bg-[#1A1917] px-2.5 py-1">
-            <label htmlFor="new-trip-split" className="text-xs font-medium text-stone-600 dark:text-stone-400">
+          <div className="flex items-center gap-1.5 rounded-[10px] border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#16181A] px-2.5 py-1">
+            <label htmlFor="new-trip-split" className="text-xs font-medium text-[#6B7280] dark:text-[#8E959E]">
               Pessoas:
             </label>
             <input
@@ -144,7 +144,7 @@ export const TripsPage: React.FC = () => {
           <button
             type="submit"
             disabled={!newTripName.trim()}
-            className="pressable rounded-[10px] bg-[#14532D] hover:bg-[#166534] dark:bg-emerald-600 disabled:opacity-40 text-white px-3.5 py-2 text-sm font-semibold flex items-center gap-1"
+            className="pressable rounded-[10px] bg-[#191C1F] hover:bg-[#2D3136] dark:bg-emerald-600 disabled:opacity-40 text-white px-3.5 py-2 text-sm font-semibold flex items-center gap-1"
           >
             <Plus className="w-4 h-4" />
             Criar
@@ -162,8 +162,8 @@ export const TripsPage: React.FC = () => {
               onClick={() => setSelectedTripId(trip.id)}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold shrink-0 transition ${
                 active
-                  ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
-                  : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
+                  ? 'bg-[#16181A] dark:bg-white text-white dark:text-[#191C1F]'
+                  : 'bg-white dark:bg-[#16181A] border border-black/[0.06] dark:border-white/[0.08] text-[#6B7280] dark:text-[#8E959E]'
               }`}
             >
               <Plane className="w-4 h-4" />
@@ -200,7 +200,7 @@ export const TripsPage: React.FC = () => {
                   <div>
                     <label
                       htmlFor="trip-split-count"
-                      className="text-xs font-medium text-stone-600 dark:text-stone-400 flex items-center gap-1"
+                      className="text-xs font-medium text-[#6B7280] dark:text-[#8E959E] flex items-center gap-1"
                     >
                       <Users className="w-3.5 h-3.5" /> Dividir por
                     </label>
@@ -214,15 +214,15 @@ export const TripsPage: React.FC = () => {
                         onChange={(e) =>
                           updateTripSplitCount(selectedTrip.id, Number(e.target.value) || 1)
                         }
-                        className="w-16 rounded-[10px] border border-[#E5E0D6] dark:border-[#2C2925] bg-[#F7F5F0] dark:bg-[#23211E] px-2 py-1 text-lg font-bold text-center tabular-nums"
+                        className="w-16 rounded-[10px] border border-black/[0.06] dark:border-white/[0.08] bg-[#F2F4F7] dark:bg-[#22252A] px-2 py-1 text-lg font-bold text-center tabular-nums"
                       />
-                      <span className="text-sm text-stone-600 dark:text-stone-400">pessoas</span>
+                      <span className="text-sm text-[#6B7280] dark:text-[#8E959E]">pessoas</span>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleDeleteTrip(selectedTrip.id, selectedTrip.name)}
-                    className="pressable min-w-10 min-h-10 rounded-[10px] flex items-center justify-center text-stone-500 hover:text-rose-700 hover:bg-rose-500/10"
+                    className="pressable min-w-10 min-h-10 rounded-[10px] flex items-center justify-center text-[#6B7280] hover:text-rose-700 hover:bg-rose-500/10"
                     title="Apagar viagem"
                     aria-label={`Apagar viagem ${selectedTrip.name}`}
                   >
@@ -235,14 +235,14 @@ export const TripsPage: React.FC = () => {
               <div className="rev-card overflow-hidden">
                 <form
                   onSubmit={handleAddItem}
-                  className="p-4 bg-slate-50/70 dark:bg-slate-950/40 border-b border-slate-200/70 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start"
+                  className="p-4 bg-[#F2F4F7]/70 dark:bg-black/30 border-b border-black/[0.06] dark:border-white/[0.08] grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start"
                 >
                   <input
                     type="text"
                     value={itemDesc}
                     onChange={(e) => setItemDesc(e.target.value)}
                     placeholder="Rubrica (ex: Voos, Hotel, Seguro...)"
-                    className="sm:col-span-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm"
+                    className="sm:col-span-4 rounded-xl border border-black/[0.06] dark:border-white/[0.1] bg-white dark:bg-[#16181A] px-3 py-2.5 text-sm"
                   />
                   <AmountInput
                     value={itemAmount}
@@ -256,7 +256,7 @@ export const TripsPage: React.FC = () => {
                     value={itemNote}
                     onChange={(e) => setItemNote(e.target.value)}
                     placeholder="Nota (ex: mãe deve este valor)"
-                    className="sm:col-span-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2.5 text-sm"
+                    className="sm:col-span-3 rounded-xl border border-black/[0.06] dark:border-white/[0.1] bg-white dark:bg-[#16181A] px-3 py-2.5 text-sm"
                   />
                   <button
                     type="submit"
@@ -270,7 +270,7 @@ export const TripsPage: React.FC = () => {
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="border-b border-slate-200/70 dark:border-slate-800 text-xs text-slate-500">
+                      <tr className="border-b border-black/[0.06] dark:border-white/[0.08] text-xs text-[#6B7280]">
                         <th className="text-left px-5 py-3 font-semibold">Descrição</th>
                         <th className="text-right px-4 py-3 font-semibold">Total</th>
                         <th className="text-right px-4 py-3 font-semibold">
@@ -280,7 +280,7 @@ export const TripsPage: React.FC = () => {
                         <th className="w-20 px-3"></th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200/60 dark:divide-slate-800/60 tabular-nums">
+                    <tbody className="divide-y divide-black/[0.05] dark:divide-white/[0.06] tabular-nums">
                       {selectedTrip.items.map((item) => {
                         const isEditing = editingItemId === item.id;
                         if (isEditing) {
@@ -297,7 +297,7 @@ export const TripsPage: React.FC = () => {
                                     if (e.key === 'Enter') commitEditItem(selectedTrip.id, item.id);
                                     if (e.key === 'Escape') setEditingItemId(null);
                                   }}
-                                  className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs sm:text-sm font-semibold focus:border-emerald-500 focus:outline-none"
+                                  className="w-full rounded-lg border border-black/[0.06] dark:border-white/[0.1] bg-white dark:bg-[#16181A] px-2.5 py-1.5 text-xs sm:text-sm font-semibold focus:border-emerald-500 focus:outline-none"
                                 />
                               </td>
                               <td className="px-3 py-2.5 align-top">
@@ -324,7 +324,7 @@ export const TripsPage: React.FC = () => {
                                     if (e.key === 'Escape') setEditingItemId(null);
                                   }}
                                   placeholder="Nota..."
-                                  className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs focus:border-emerald-500 focus:outline-none"
+                                  className="w-full rounded-lg border border-black/[0.06] dark:border-white/[0.1] bg-white dark:bg-[#16181A] px-2.5 py-1.5 text-xs focus:border-emerald-500 focus:outline-none"
                                 />
                               </td>
                               <td className="px-3 py-2.5 text-right">
@@ -341,7 +341,7 @@ export const TripsPage: React.FC = () => {
                                   <button
                                     type="button"
                                     onClick={() => setEditingItemId(null)}
-                                    className="p-1.5 rounded-lg bg-slate-200/80 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition"
+                                    className="p-1.5 rounded-lg bg-[#EBEDF0] dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition"
                                     title="Cancelar (Esc)"
                                   >
                                     <X className="w-3.5 h-3.5" />
@@ -355,12 +355,12 @@ export const TripsPage: React.FC = () => {
                           <tr
                             key={item.id}
                             onDoubleClick={() => startEditItem(item)}
-                            className="hover:bg-slate-50 dark:hover:bg-slate-800/40"
+                            className="hover:bg-[#F2F4F7] dark:hover:bg-white/[0.04]"
                           >
                             <td className="px-5 py-3">
                               <div className="font-semibold">{item.description}</div>
                               {item.expression && (
-                                <div className="text-[11px] text-slate-400 font-mono">
+                                <div className="text-[11px] text-[#8E959E] font-mono">
                                   ={item.expression}
                                 </div>
                               )}
@@ -379,7 +379,7 @@ export const TripsPage: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => startEditItem(item)}
-                                  className="pressable min-w-9 min-h-9 rounded-[10px] flex items-center justify-center text-stone-600 dark:text-stone-400 hover:bg-[#EAE6DC] dark:hover:bg-[#2C2925] hover:text-[#14532D] dark:hover:text-emerald-400"
+                                  className="pressable min-w-9 min-h-9 rounded-[10px] flex items-center justify-center text-[#6B7280] dark:text-[#8E959E] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] hover:text-[#00A86B] dark:hover:text-emerald-400"
                                   title="Editar"
                                   aria-label={`Editar ${item.description}`}
                                 >
@@ -388,7 +388,7 @@ export const TripsPage: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteTripItem(selectedTrip.id, item)}
-                                  className="pressable min-w-9 min-h-9 rounded-[10px] flex items-center justify-center text-stone-500 dark:text-stone-400 hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-400"
+                                  className="pressable min-w-9 min-h-9 rounded-[10px] flex items-center justify-center text-[#6B7280] dark:text-[#8E959E] hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-400"
                                   title="Apagar"
                                   aria-label={`Apagar ${item.description}`}
                                 >
@@ -407,7 +407,7 @@ export const TripsPage: React.FC = () => {
           );
         })()
       ) : (
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-10 text-center text-sm text-slate-400">
+        <div className="rounded-2xl bg-white dark:bg-[#16181A] border border-black/[0.06] dark:border-white/[0.08] p-10 text-center text-sm text-[#8E959E]">
           Ainda não existem viagens. Crie a primeira acima!
         </div>
       )}

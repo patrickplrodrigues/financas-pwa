@@ -18,7 +18,7 @@ export const AuthGate: React.FC = () => {
       if (err) {
         setError(
           err.toLowerCase().includes('provider')
-            ? 'O login com Google não está disponível neste momento. Usa o link mágico abaixo para entrares já!'
+            ? 'O login com Google não está disponível neste momento. Usa o link mágico abaixo!'
             : err
         );
       }
@@ -35,11 +35,8 @@ export const AuthGate: React.FC = () => {
     setLoadingLink(true);
     try {
       const err = await signInWithMagicLink(email);
-      if (err) {
-        setError(err);
-      } else {
-        setSentTo(email.trim());
-      }
+      if (err) setError(err);
+      else setSentTo(email.trim());
     } finally {
       setLoadingLink(false);
     }
@@ -58,7 +55,6 @@ export const AuthGate: React.FC = () => {
           </p>
         </div>
 
-        {/* Google Sign-In Button */}
         <button
           type="button"
           onClick={handleGoogle}
@@ -86,29 +82,28 @@ export const AuthGate: React.FC = () => {
           {loadingGoogle ? 'A abrir Google...' : 'Continuar com Google'}
         </button>
 
-        {/* Divider */}
         <div className="relative flex items-center justify-center">
-          <div className="border-t border-slate-200 dark:border-slate-800 w-full" />
-          <span className="bg-white dark:bg-slate-900 px-3 text-[11px] text-slate-400 uppercase tracking-wider shrink-0">
+          <div className="border-t border-black/[0.08] dark:border-white/[0.08] w-full" />
+          <span className="bg-white dark:bg-[#16181A] px-3 text-[11px] text-[#8E959E] uppercase tracking-wider shrink-0">
             ou link no Gmail
           </span>
-          <div className="border-t border-slate-200 dark:border-slate-800 w-full" />
+          <div className="border-t border-black/[0.08] dark:border-white/[0.08] w-full" />
         </div>
 
-        {/* Magic Link Form */}
         {sentTo ? (
-          <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/30 p-4 text-center space-y-2">
-            <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto" />
-            <div className="text-sm font-bold text-emerald-700 dark:text-emerald-400">
+          <div className="rounded-[16px] bg-[#00A86B]/10 p-4 text-center space-y-2">
+            <CheckCircle2 className="w-7 h-7 text-[#00A86B] mx-auto" />
+            <div className="text-sm font-semibold text-[#00A86B] dark:text-[#22C55E]">
               Link enviado!
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-300">
-              Abre o Gmail de <strong>{sentTo}</strong> e clica no link para entrares sem password.
+            <p className="text-xs text-[#6B7280] dark:text-[#8E959E]">
+              Abre o Gmail de <strong className="text-[#191C1F] dark:text-white">{sentTo}</strong>{' '}
+              e toca no link para entrar.
             </p>
             <button
               type="button"
               onClick={() => setSentTo(null)}
-              className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 underline pt-1"
+              className="text-xs font-semibold text-[#0075EB] dark:text-[#3B9EFF]"
             >
               Usar outro email
             </button>
@@ -116,36 +111,37 @@ export const AuthGate: React.FC = () => {
         ) : (
           <form onSubmit={handleMagicLink} className="space-y-3">
             <div className="relative">
-              <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Mail className="w-4 h-4 text-[#8E959E] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="email"
+                aria-label="Email Gmail"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="O teu email Gmail"
-                className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 pl-10 pr-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                className="w-full rounded-[14px] bg-[#F2F4F7] dark:bg-[#22252A] pl-10 pr-3.5 py-2.5 text-sm text-[#191C1F] dark:text-white placeholder:text-[#8E959E] focus:outline-none focus:ring-2 focus:ring-[#0075EB]/30"
               />
             </div>
 
             <button
               type="submit"
               disabled={loadingLink || !email.trim()}
-              className="pressable rev-btn-secondary w-full flex items-center justify-center gap-2 disabled:opacity-50 font-semibold py-3 text-sm"
+              className="pressable rev-btn-secondary w-full flex items-center justify-center gap-2 disabled:opacity-40 font-semibold py-3 text-sm"
             >
               <Send className="w-4 h-4" />
-              {loadingLink ? 'A enviar...' : 'Enviar link de acesso para o Gmail'}
+              {loadingLink ? 'A enviar...' : 'Enviar link para o Gmail'}
             </button>
           </form>
         )}
 
         {error && (
-          <div className="rounded-xl bg-rose-500/10 border border-rose-500/30 px-3.5 py-2.5 text-xs text-rose-600 dark:text-rose-400">
+          <div className="rounded-[12px] bg-[#E53935]/10 px-3.5 py-2.5 text-xs text-[#E53935]">
             {error}
           </div>
         )}
 
-        <p className="text-[11px] text-center text-slate-400 leading-relaxed">
-          Acesso reservado exclusivamente às contas de Patrick e Sofia.
+        <p className="text-[11px] text-center text-[#8E959E]">
+          Acesso exclusivo para Patrick e Sofia.
         </p>
       </div>
     </div>

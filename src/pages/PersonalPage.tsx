@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+﻿import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { FolderHeart, Plus, Trash2 } from 'lucide-react';
 import { useFinance } from '../store/FinanceContext';
@@ -108,12 +108,12 @@ export const PersonalPage: React.FC = () => {
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight capitalize">
             Finanças {partner} · {yearData.year}
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-[#6B7280] dark:text-[#8E959E]">
             Mesada mensal, gastos individuais, sobra anual e cofres de terceiros
           </p>
         </div>
 
-        <div className="relative inline-flex p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800 self-start">
+        <div className="relative inline-flex p-1 rounded-xl bg-black/[0.05] dark:bg-[#22252A] self-start">
           {(['patrick', 'sofia'] as const).map((p) => {
             const active = partner === p;
             return (
@@ -126,14 +126,14 @@ export const PersonalPage: React.FC = () => {
                 className={`pressable relative z-10 px-4 py-1.5 rounded-lg text-sm font-semibold capitalize transition-colors ${
                   active
                     ? 'text-emerald-700 dark:text-emerald-400'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                    : 'text-[#6B7280] dark:text-[#8E959E] hover:text-[#191C1F] dark:hover:text-slate-200'
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="personal-partner-pill"
                     transition={APPLE_SPRING_SNAPPY}
-                    className="absolute inset-0 -z-10 rounded-lg bg-white dark:bg-slate-900 shadow-xs"
+                    className="absolute inset-0 -z-10 rounded-lg bg-white dark:bg-[#16181A] shadow-xs"
                   />
                 )}
                 {p}
@@ -157,7 +157,7 @@ export const PersonalPage: React.FC = () => {
               className={`pressable relative z-10 px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition-colors ${
                 active
                   ? 'text-white'
-                  : 'bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-emerald-500/40'
+                  : 'bg-white dark:bg-[#16181A] border border-black/[0.06] dark:border-white/[0.08] text-[#6B7280] dark:text-[#8E959E] hover:border-emerald-500/40'
               }`}
             >
               {active && (
@@ -232,18 +232,18 @@ export const PersonalPage: React.FC = () => {
       {/* Main Split: Monthly Gastos (Left) + Annual Sobra Table (Right) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         <section className="xl:col-span-7 rev-card overflow-hidden">
-          <div className="px-5 py-4 border-b border-[#E5E0D6] dark:border-[#2C2925]">
+          <div className="px-5 py-4 border-b border-black/[0.06] dark:border-white/[0.08]">
             <h2 className="font-bold text-base">
               Gastos — {MONTHS_PT[mIdx]} ({partner === 'patrick' ? 'Patrick' : 'Sofia'})
             </h2>
-            <p className="text-xs text-stone-600 dark:text-stone-400">
+            <p className="text-xs text-[#6B7280] dark:text-[#8E959E]">
               Usa valores negativos para acertos, reembolsos ou sobra transitada
             </p>
           </div>
 
           <form
             onSubmit={handleAddPersonal}
-            className="p-4 bg-[#F7F5F0]/70 dark:bg-[#111110]/50 border-b border-[#E5E0D6] dark:border-[#2C2925] grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start"
+            className="p-4 bg-[#F2F4F7]/70 dark:bg-black/30 border-b border-black/[0.06] dark:border-white/[0.08] grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start"
           >
             <input
               type="text"
@@ -251,7 +251,7 @@ export const PersonalPage: React.FC = () => {
               value={label}
               onChange={(e) => setLabel(e.target.value)}
               placeholder="Descrição (ex: Unhas, Zara, Cabeleireiro...)"
-              className="sm:col-span-5 rounded-[10px] border border-[#E5E0D6] dark:border-[#2C2925] bg-white dark:bg-[#1A1917] px-3.5 py-2.5 text-sm"
+              className="sm:col-span-5 rounded-[10px] border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#16181A] px-3.5 py-2.5 text-sm"
             />
             <AmountInput
               value={amountRaw}
@@ -263,7 +263,7 @@ export const PersonalPage: React.FC = () => {
             <button
               type="submit"
               disabled={!evaluateMathExpression(amountRaw).ok}
-              className="pressable sm:col-span-3 h-[42px] rounded-[10px] bg-[#14532D] hover:bg-[#166534] dark:bg-emerald-600 disabled:opacity-40 text-white font-semibold text-xs flex items-center justify-center gap-1"
+              className="pressable sm:col-span-3 h-[42px] rounded-[10px] bg-[#191C1F] hover:bg-[#2D3136] dark:bg-emerald-600 disabled:opacity-40 text-white font-semibold text-xs flex items-center justify-center gap-1"
             >
               <Plus className="w-4 h-4" />
               Adicionar
@@ -272,7 +272,7 @@ export const PersonalPage: React.FC = () => {
 
           <div className="p-4 space-y-2">
             {personalMonth.entries.length === 0 ? (
-              <div className="py-8 text-center text-xs text-stone-600 dark:text-stone-400">
+              <div className="py-8 text-center text-xs text-[#6B7280] dark:text-[#8E959E]">
                 Sem gastos registados em {MONTHS_PT[mIdx]}.
               </div>
             ) : (
@@ -309,32 +309,32 @@ export const PersonalPage: React.FC = () => {
         {/* Annual Sobra Table with Column Headers (F18) */}
         <section className="xl:col-span-5 rev-card p-5">
           <h2 className="font-bold text-base mb-3">Sobra Mensal ({yearData.year})</h2>
-          <div className="flex items-center justify-between px-2 pb-2 text-[11px] font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-400 border-b border-[#E5E0D6] dark:border-[#2C2925]">
+          <div className="flex items-center justify-between px-2 pb-2 text-[11px] font-semibold uppercase tracking-wider text-[#6B7280] dark:text-[#8E959E] border-b border-black/[0.06] dark:border-white/[0.08]">
             <span>Mês</span>
             <div className="flex items-center gap-4">
               <span>Gasto</span>
               <span className="min-w-[72px] text-right">Sobra</span>
             </div>
           </div>
-          <div className="divide-y divide-[#E5E0D6]/70 dark:divide-[#2C2925] text-sm tabular-nums">
+          <div className="divide-y divide-black/[0.05] dark:divide-white/[0.06] text-sm tabular-nums">
             {annualTotals.monthly.map((row) => (
               <button
                 key={row.month}
                 type="button"
                 onClick={() => setActiveMonth(row.month)}
-                className={`w-full py-2 px-2 rounded-[8px] flex items-center justify-between text-left hover:bg-[#F7F5F0] dark:hover:bg-[#23211E] ${
-                  row.month === mIdx ? 'bg-[#14532D]/8 dark:bg-emerald-500/12 font-semibold' : ''
+                className={`w-full py-2 px-2 rounded-[8px] flex items-center justify-between text-left hover:bg-[#F2F4F7] dark:hover:bg-[#22252A] ${
+                  row.month === mIdx ? 'bg-black/[0.04] dark:bg-emerald-500/12 font-semibold' : ''
                 }`}
               >
                 <span>{MONTHS_PT[row.month]}</span>
                 <div className="flex items-center gap-4">
-                  <span className="text-xs text-stone-600 dark:text-stone-400">
+                  <span className="text-xs text-[#6B7280] dark:text-[#8E959E]">
                     {formatEUR(row.gastoTotal)}
                   </span>
                   <span
                     className={`font-bold min-w-[72px] text-right ${
                       row.valorAtual >= 0
-                        ? 'text-[#14532D] dark:text-emerald-400'
+                        ? 'text-[#00A86B] dark:text-emerald-400'
                         : 'text-rose-700 dark:text-rose-400'
                     }`}
                   >
@@ -348,7 +348,7 @@ export const PersonalPage: React.FC = () => {
               <span
                 className={
                   annualTotals.totalSobra >= 0
-                    ? 'text-[#14532D] dark:text-emerald-400'
+                    ? 'text-[#00A86B] dark:text-emerald-400'
                     : 'text-rose-700 dark:text-rose-400'
                 }
               >
@@ -366,7 +366,7 @@ export const PersonalPage: React.FC = () => {
             <FolderHeart className="w-5 h-5 text-emerald-500" />
             <div>
               <h2 className="font-bold text-lg">Cofres & Contas Terceiros</h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#6B7280]">
                 Ex: Poupanças mãe ou valores guardados para familiares/objetivos
               </p>
             </div>
@@ -378,12 +378,12 @@ export const PersonalPage: React.FC = () => {
               value={newLedgerName}
               onChange={(e) => setNewLedgerName(e.target.value)}
               placeholder="Novo cofre..."
-              className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-sm"
+              className="rounded-xl border border-black/[0.06] dark:border-white/[0.1] bg-white dark:bg-[#16181A] px-3 py-1.5 text-sm"
             />
             <button
               type="submit"
               disabled={!newLedgerName.trim()}
-              className="rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-3.5 py-1.5 text-xs font-semibold disabled:opacity-40"
+              className="rounded-xl bg-[#16181A] dark:bg-white text-white dark:text-[#191C1F] px-3.5 py-1.5 text-xs font-semibold disabled:opacity-40"
             >
               + Criar Cofre
             </button>
@@ -396,21 +396,21 @@ export const PersonalPage: React.FC = () => {
             const inp = ledgerInputs[ledger.id] || { label: '', amount: '' };
             return (
               <div key={ledger.id} className="rev-card overflow-hidden">
-                <div className="px-5 py-4 border-b border-[#E5E0D6] dark:border-[#2C2925] flex items-center justify-between">
+                <div className="px-5 py-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between">
                   <div>
                     <div className="font-bold text-base">{ledger.name}</div>
-                    <div className="text-xs text-stone-600 dark:text-stone-400 capitalize">
+                    <div className="text-xs text-[#6B7280] dark:text-[#8E959E] capitalize">
                       Conta: {ledger.owner} · {ledger.entries.length} movimentos
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-lg font-bold tabular-nums text-[#14532D] dark:text-emerald-400">
+                    <span className="text-lg font-bold tabular-nums text-[#00A86B] dark:text-emerald-400">
                       {formatEUR(total)}
                     </span>
                     <button
                       type="button"
                       onClick={() => handleDeleteLedger(ledger.id, ledger.name)}
-                      className="pressable min-w-9 min-h-9 rounded-[10px] flex items-center justify-center text-stone-500 hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-400"
+                      className="pressable min-w-9 min-h-9 rounded-[10px] flex items-center justify-center text-[#6B7280] hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-400"
                       title="Apagar cofre"
                       aria-label={`Apagar cofre ${ledger.name}`}
                     >
@@ -419,7 +419,7 @@ export const PersonalPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="p-4 bg-[#F7F5F0]/70 dark:bg-[#111110]/50 border-b border-[#E5E0D6] dark:border-[#2C2925] grid grid-cols-1 sm:grid-cols-12 gap-2 items-start">
+                <div className="p-4 bg-[#F2F4F7]/70 dark:bg-black/30 border-b border-black/[0.06] dark:border-white/[0.08] grid grid-cols-1 sm:grid-cols-12 gap-2 items-start">
                   <input
                     type="text"
                     aria-label={`Descrição em ${ledger.name}`}
@@ -431,7 +431,7 @@ export const PersonalPage: React.FC = () => {
                       }))
                     }
                     placeholder="Descrição (ex: Mbway, Dinheiro...)"
-                    className="sm:col-span-5 rounded-[10px] border border-[#E5E0D6] dark:border-[#2C2925] bg-white dark:bg-[#1A1917] px-3 py-2 text-xs"
+                    className="sm:col-span-5 rounded-[10px] border border-black/[0.06] dark:border-white/[0.08] bg-white dark:bg-[#16181A] px-3 py-2 text-xs"
                   />
                   <AmountInput
                     value={inp.amount}
@@ -449,7 +449,7 @@ export const PersonalPage: React.FC = () => {
                     type="button"
                     onClick={() => handleAddLedgerEntry(ledger.id)}
                     disabled={!evaluateMathExpression(inp.amount).ok}
-                    className="pressable sm:col-span-3 h-[42px] rounded-[10px] bg-[#14532D] hover:bg-[#166534] dark:bg-emerald-600 disabled:opacity-40 text-white font-semibold text-xs"
+                    className="pressable sm:col-span-3 h-[42px] rounded-[10px] bg-[#191C1F] hover:bg-[#2D3136] dark:bg-emerald-600 disabled:opacity-40 text-white font-semibold text-xs"
                   >
                     Adicionar
                   </button>

@@ -45,26 +45,26 @@ export const AmountInput: React.FC<AmountInputProps> = ({
             }
           }}
           placeholder={placeholder}
-          className={`w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 ${
-            compact ? 'px-2.5 py-1.5 pr-8 text-xs sm:text-sm' : 'px-3.5 py-2.5 pr-10 text-sm'
-          } tabular-nums text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20`}
+          className={`w-full rounded-[14px] bg-[#F2F4F7] dark:bg-[#22252A] ${
+            compact ? 'px-3 py-1.5 pr-8 text-xs sm:text-sm' : 'px-3.5 py-2.5 pr-10 text-sm'
+          } tabular-nums text-[#191C1F] dark:text-white placeholder:text-[#8E959E] focus:outline-none focus:ring-2 focus:ring-[#0075EB]/30`}
         />
         <Calculator
           className={`${
             compact ? 'w-3.5 h-3.5 right-2.5' : 'w-4 h-4 right-3'
-          } text-slate-400 absolute pointer-events-none`}
+          } text-[#8E959E] absolute pointer-events-none`}
         />
       </div>
       {result && (
         <div className="mt-1 flex items-center justify-between text-xs px-1">
           {result.ok ? (
-            <span className="text-emerald-600 dark:text-emerald-400 font-medium tabular-nums">
+            <span className="text-[#00A86B] dark:text-[#22C55E] font-medium tabular-nums">
               {result.isExpression ? `= ${formatEUR(result.value)}` : formatEUR(result.value)}
             </span>
           ) : (
-            <span className="text-rose-500">{result.error}</span>
+            <span className="text-[#E53935]">{result.error}</span>
           )}
-          {!compact && <span className="text-[11px] text-slate-400">Aceita somas (+, -, *, /)</span>}
+          {!compact && <span className="text-[11px] text-[#8E959E]">Aceita +, -, *, /</span>}
         </div>
       )}
     </div>

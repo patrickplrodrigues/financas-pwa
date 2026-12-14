@@ -58,7 +58,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               exit={{ opacity: 0, y: 8, scale: 0.98 }}
               transition={APPLE_SPRING_SNAPPY}
               role={t.tone === 'error' ? 'alert' : 'status'}
-              className="pointer-events-auto flex items-center justify-between gap-3 rounded-[14px] px-4 py-3 text-sm font-medium bg-[#181715] text-[#F7F5F0] dark:bg-[#F4F2EC] dark:text-[#181715] border border-white/10 dark:border-black/10 shadow-lg"
+              className="pointer-events-auto flex items-center justify-between gap-3 rounded-full px-4 py-2.5 text-sm font-medium bg-[#191C1F] text-white dark:bg-white dark:text-black shadow-lg"
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 {t.tone === 'error' ? (

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+﻿import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowDownCircle,
@@ -121,21 +121,21 @@ export const SavingsPage: React.FC = () => {
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
             Poupança {yearData.year}
           </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-[#6B7280] dark:text-[#8E959E]">
             Cofre anual, subsídios, projetos, investimentos e património total
           </p>
         </div>
 
-        <div className="flex items-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2">
-          <span className="text-xs font-medium text-slate-500">Poupança Inicial:</span>
+        <div className="flex items-center gap-2 bg-white dark:bg-[#16181A] border border-black/[0.06] dark:border-white/[0.08] rounded-xl px-3 py-2">
+          <span className="text-xs font-medium text-[#6B7280]">Poupança Inicial:</span>
           <input
             type="number"
             step="0.01"
             value={yearData.poupancaInicial}
             onChange={(e) => updateYearSettings({ poupancaInicial: Number(e.target.value) || 0 })}
-            className="w-28 text-right bg-slate-50 dark:bg-slate-800 rounded-lg px-2 py-1 text-sm font-bold tabular-nums"
+            className="w-28 text-right bg-[#F2F4F7] dark:bg-[#22252A] rounded-lg px-2 py-1 text-sm font-bold tabular-nums"
           />
-          <span className="text-xs font-bold text-slate-400">€</span>
+          <span className="text-xs font-bold text-[#8E959E]">€</span>
         </div>
       </div>
 
@@ -174,7 +174,7 @@ export const SavingsPage: React.FC = () => {
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         <section className="xl:col-span-8 rev-card overflow-hidden">
           {/* Kind Tabs */}
-          <div className="p-3 border-b border-slate-200/70 dark:border-slate-800 flex gap-1.5 overflow-x-auto">
+          <div className="p-3 border-b border-black/[0.06] dark:border-white/[0.08] flex gap-1.5 overflow-x-auto">
             {(['saida', 'entrada', 'investimento', 'emprestimo'] as SavingsMovementKind[]).map(
               (kind) => {
                 const meta = KIND_META[kind];
@@ -190,15 +190,15 @@ export const SavingsPage: React.FC = () => {
                     }}
                     className={`pressable relative z-10 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold shrink-0 transition-colors ${
                       active
-                        ? 'text-white dark:text-slate-900'
-                        : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                        ? 'text-white dark:text-[#191C1F]'
+                        : 'text-[#6B7280] dark:text-[#8E959E] hover:bg-[#F2F4F7] dark:hover:bg-[#22252A]'
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="savings-kind-tab"
                         transition={APPLE_SPRING_SNAPPY}
-                        className="absolute inset-0 -z-10 rounded-xl bg-slate-900 dark:bg-white shadow-xs"
+                        className="absolute inset-0 -z-10 rounded-xl bg-[#16181A] dark:bg-white shadow-xs"
                       />
                     )}
                     <Icon className="w-3.5 h-3.5" />
@@ -212,14 +212,14 @@ export const SavingsPage: React.FC = () => {
           {/* Add New Movement Form */}
           <form
             onSubmit={handleAddMovement}
-            className="p-4 bg-slate-50/70 dark:bg-slate-950/40 border-b border-slate-200/70 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start"
+            className="p-4 bg-[#F2F4F7]/70 dark:bg-black/30 border-b border-black/[0.06] dark:border-white/[0.08] grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start"
           >
             <input
               type="text"
               value={newLabel}
               onChange={(e) => setNewLabel(e.target.value)}
               placeholder={`Nova rubrica em ${KIND_META[activeKind].label}...`}
-              className="sm:col-span-5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm"
+              className="sm:col-span-5 rounded-xl border border-black/[0.06] dark:border-white/[0.1] bg-white dark:bg-[#16181A] px-3.5 py-2.5 text-sm"
             />
             <AmountInput
               value={newAmount}
@@ -239,9 +239,9 @@ export const SavingsPage: React.FC = () => {
           </form>
 
           {/* Movements List */}
-          <div className="divide-y divide-slate-200/70 dark:divide-slate-800/70">
+          <div className="divide-y divide-black/[0.05] dark:divide-white/[0.06]">
             {filteredMovements.length === 0 ? (
-              <div className="py-10 text-center text-sm text-slate-400">
+              <div className="py-10 text-center text-sm text-[#8E959E]">
                 Sem movimentos nesta categoria para {yearData.year}.
               </div>
             ) : (
@@ -250,7 +250,7 @@ export const SavingsPage: React.FC = () => {
                 const isExpanded = expandedId === mov.id;
                 return (
                   <div key={mov.id}>
-                    <div className="px-4 sm:px-5 py-3 flex items-center justify-between gap-3 hover:bg-[#F7F5F0]/60 dark:hover:bg-[#23211E]/50">
+                    <div className="px-4 sm:px-5 py-3 flex items-center justify-between gap-3 hover:bg-[#F2F4F7]/60 dark:hover:bg-white/[0.04]">
                       <button
                         type="button"
                         aria-expanded={isExpanded}
@@ -258,13 +258,13 @@ export const SavingsPage: React.FC = () => {
                         className="flex-1 flex items-center gap-2.5 min-w-0 text-left py-0.5"
                       >
                         {isExpanded ? (
-                          <ChevronDown className="w-4 h-4 text-stone-500 shrink-0" />
+                          <ChevronDown className="w-4 h-4 text-[#6B7280] shrink-0" />
                         ) : (
-                          <ChevronRight className="w-4 h-4 text-stone-500 shrink-0" />
+                          <ChevronRight className="w-4 h-4 text-[#6B7280] shrink-0" />
                         )}
                         <div className="min-w-0">
                           <div className="font-semibold text-sm truncate">{mov.label}</div>
-                          <div className="text-xs text-stone-600 dark:text-stone-400">
+                          <div className="text-xs text-[#6B7280] dark:text-[#8E959E]">
                             {mov.entries.length}{' '}
                             {mov.entries.length === 1 ? 'parcela' : 'parcelas'}
                           </div>
@@ -276,7 +276,7 @@ export const SavingsPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleDeleteMovement(mov.id, mov.label)}
-                          className="pressable min-w-9 min-h-9 rounded-[10px] flex items-center justify-center text-stone-500 hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-400"
+                          className="pressable min-w-9 min-h-9 rounded-[10px] flex items-center justify-center text-[#6B7280] hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-400"
                           title="Apagar rubrica"
                           aria-label={`Apagar rubrica ${mov.label}`}
                         >
@@ -295,7 +295,7 @@ export const SavingsPage: React.FC = () => {
                           transition={APPLE_SPRING_SNAPPY}
                           className="overflow-hidden"
                         >
-                          <div className="px-5 pb-4 pt-2 bg-slate-50/80 dark:bg-slate-950/50 border-t border-slate-200/60 dark:border-slate-800/60 space-y-2.5">
+                          <div className="px-5 pb-4 pt-2 bg-[#F2F4F7]/70 dark:bg-black/30 border-t border-black/[0.06] dark:border-white/[0.08] space-y-2.5">
                             <div className="space-y-1.5">
                               {mov.entries.map((entry) => (
                                 <InlineEntryRow
@@ -334,7 +334,7 @@ export const SavingsPage: React.FC = () => {
                                 value={subLabel}
                                 onChange={(e) => setSubLabel(e.target.value)}
                                 placeholder="Adicionar parcela / reembolso..."
-                                className="sm:col-span-5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs"
+                                className="sm:col-span-5 rounded-xl border border-black/[0.06] dark:border-white/[0.1] bg-white dark:bg-[#16181A] px-3 py-2 text-xs"
                               />
                               <AmountInput
                                 value={subAmount}
@@ -372,19 +372,19 @@ export const SavingsPage: React.FC = () => {
             </span>
           </div>
 
-          <div className="divide-y divide-slate-200/60 dark:divide-slate-800/60 text-sm tabular-nums">
+          <div className="divide-y divide-black/[0.05] dark:divide-white/[0.06] text-sm tabular-nums">
             {MONTHS_PT.map((mName, idx) => {
               const val = summary.monthlySavings[idx];
               return (
                 <div key={mName} className="py-2 flex items-center justify-between">
-                  <span className="text-slate-600 dark:text-slate-300">{mName}</span>
+                  <span className="text-[#6B7280] dark:text-[#A1A7B0]">{mName}</span>
                   <span
                     className={`font-semibold ${
                       val > 0
                         ? 'text-emerald-600 dark:text-emerald-400'
                         : val < 0
                         ? 'text-rose-500'
-                        : 'text-slate-400'
+                        : 'text-[#8E959E]'
                     }`}
                   >
                     {formatEUR(val)}
