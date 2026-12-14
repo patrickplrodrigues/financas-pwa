@@ -58,16 +58,20 @@ export const Layout: React.FC<LayoutProps> = ({ activeTab, onSelectTab, children
   };
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen flex flex-col lg:flex-row app-canvas text-slate-900 dark:text-slate-100">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 border-r border-slate-200/70 dark:border-slate-800/80 apple-glass z-30">
-        <div className="p-5 flex items-center gap-3 border-b border-slate-200/70 dark:border-slate-800/70">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white font-display font-extrabold shadow-sm">
+      <aside className="hidden lg:flex lg:flex-col lg:w-68 lg:fixed lg:inset-y-0 border-r border-slate-200/70 dark:border-white/[0.06] apple-glass z-30">
+        <div className="px-5 py-5 flex items-center gap-3.5 border-b border-slate-200/60 dark:border-white/[0.06]">
+          <div className="w-10 h-10 rounded-[14px] hero-wallet flex items-center justify-center text-white font-display font-extrabold text-lg">
             €
           </div>
           <div>
-            <div className="font-display font-bold text-base leading-tight">Finanças</div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">Patrick & Sofia</div>
+            <div className="font-display font-extrabold text-[17px] leading-tight tracking-tight">
+              Finanças
+            </div>
+            <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              Patrick & Sofia
+            </div>
           </div>
         </div>
 
@@ -155,21 +159,24 @@ export const Layout: React.FC<LayoutProps> = ({ activeTab, onSelectTab, children
         </nav>
 
         {/* Bottom Actions */}
-        <div className="p-4 border-t border-slate-200/70 dark:border-slate-800/70 space-y-3">
+        <div className="p-4 border-t border-slate-200/60 dark:border-white/[0.06] space-y-3">
           <button
             onClick={() => setQuickAddOpen(true)}
-            className="pressable w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-2.5 text-sm shadow-sm shadow-emerald-600/20"
+            className="pressable w-full flex items-center justify-center gap-2 rounded-2xl hero-wallet text-white font-semibold py-2.5 text-sm"
           >
             <Plus className="w-4 h-4" />
             Registo Rápido
           </button>
 
-          <div className="flex items-center justify-between text-xs text-slate-500">
+          <div className="flex items-center justify-between text-xs text-slate-500 px-0.5">
             <span className="flex items-center gap-1.5">
               {syncStatus.mode === 'supabase' && syncStatus.householdId ? (
                 <>
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
                   <Cloud className="w-3.5 h-3.5 text-emerald-500" />
-                  <span className="text-emerald-600 dark:text-emerald-400 font-medium">Cloud Sync</span>
+                  <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                    Cloud Sync
+                  </span>
                 </>
               ) : (
                 <>
@@ -180,7 +187,7 @@ export const Layout: React.FC<LayoutProps> = ({ activeTab, onSelectTab, children
             </span>
             <button
               onClick={toggleTheme}
-              className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400"
+              className="pressable p-1.5 rounded-xl hover:bg-slate-200/60 dark:hover:bg-white/[0.08] text-slate-500 dark:text-slate-400"
               title="Alternar tema"
             >
               {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -190,16 +197,16 @@ export const Layout: React.FC<LayoutProps> = ({ activeTab, onSelectTab, children
       </aside>
 
       {/* Mobile Header */}
-      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 apple-glass border-b border-slate-200/60 dark:border-slate-800/70">
+      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 apple-glass border-b border-slate-200/60 dark:border-white/[0.06]">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white font-display font-extrabold text-sm">
+          <div className="w-8 h-8 rounded-[11px] hero-wallet flex items-center justify-center text-white font-display font-extrabold text-sm">
             €
           </div>
           <select
             aria-label="Selecionar ano"
             value={state.activeYear}
             onChange={(e) => setActiveYear(Number(e.target.value))}
-            className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-1 text-sm font-bold tabular-nums"
+            className="rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-white/[0.06] px-2.5 py-1 text-sm font-bold tabular-nums"
           >
             {availableYears.map((y) => (
               <option key={y} value={y}>
@@ -211,23 +218,26 @@ export const Layout: React.FC<LayoutProps> = ({ activeTab, onSelectTab, children
 
         <div className="flex items-center gap-1.5">
           <button
-            onClick={() => setActiveUser(state.activeUser === 'patrick' ? 'sofia' : 'patrick')}
-            className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold capitalize text-emerald-600 dark:text-emerald-400"
+            onClick={() => {
+              triggerHaptic('light');
+              setActiveUser(state.activeUser === 'patrick' ? 'sofia' : 'patrick');
+            }}
+            className="pressable px-3 py-1 rounded-full bg-emerald-500/12 text-xs font-bold capitalize text-emerald-700 dark:text-emerald-400"
           >
             {state.activeUser}
           </button>
           <button
             onClick={toggleTheme}
-            className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="pressable p-2 rounded-full text-slate-500 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-white/[0.08]"
             aria-label="Alternar tema"
           >
             {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
           <button
             onClick={() => onSelectTab('settings')}
-            className={`p-2 rounded-lg ${
+            className={`pressable p-2 rounded-full ${
               activeTab === 'settings'
-                ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10'
+                ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/12'
                 : 'text-slate-500 dark:text-slate-400'
             }`}
             aria-label="Definições"
@@ -238,8 +248,8 @@ export const Layout: React.FC<LayoutProps> = ({ activeTab, onSelectTab, children
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 lg:pl-64 pb-24 lg:pb-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 lg:py-7">{children}</div>
+      <main className="flex-1 lg:pl-68 pb-28 lg:pb-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-9 py-6 lg:py-8">{children}</div>
       </main>
 
       {/* Mobile Floating Quick Add */}
@@ -251,14 +261,17 @@ export const Layout: React.FC<LayoutProps> = ({ activeTab, onSelectTab, children
           setQuickAddOpen(true);
         }}
         aria-label="Registo Rápido"
-        className="lg:hidden fixed right-4 bottom-20 z-40 w-13 h-13 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-900/30 flex items-center justify-center"
+        className="lg:hidden fixed right-4 bottom-24 z-40 w-13 h-13 rounded-full hero-wallet text-white flex items-center justify-center"
       >
         <Plus className="w-6 h-6" />
       </motion.button>
 
-      {/* Mobile Bottom Nav */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 apple-dock border-t border-slate-200/60 dark:border-slate-800/70 pb-safe">
-        <div className="grid grid-cols-5 px-1.5 pt-1.5">
+      {/* Mobile Floating Capsule Dock */}
+      <nav
+        className="lg:hidden fixed inset-x-3 z-30 rounded-[26px] apple-dock px-1.5 py-1.5"
+        style={{ bottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+      >
+        <div className="grid grid-cols-5 gap-0.5">
           {(['dashboard', 'monthly', 'savings', 'personal', 'trips'] as NavTab[]).map((id) => {
             const item = NAV_ITEMS.find((n) => n.id === id)!;
             const Icon = item.icon;
@@ -270,15 +283,17 @@ export const Layout: React.FC<LayoutProps> = ({ activeTab, onSelectTab, children
                   triggerHaptic('light');
                   onSelectTab(id);
                 }}
-                className={`pressable relative flex flex-col items-center gap-0.5 py-1.5 rounded-xl transition-colors ${
-                  active ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-slate-500 dark:text-slate-400'
+                className={`pressable relative flex flex-col items-center gap-0.5 py-1.5 rounded-[20px] transition-colors ${
+                  active
+                    ? 'text-emerald-600 dark:text-emerald-400 font-bold'
+                    : 'text-slate-500 dark:text-slate-400'
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="mobile-dock-active"
                     transition={APPLE_SPRING_SNAPPY}
-                    className="absolute inset-x-2 inset-y-0.5 -z-10 rounded-xl bg-emerald-500/10 dark:bg-emerald-500/15"
+                    className="absolute inset-0.5 -z-10 rounded-[18px] bg-emerald-500/12 dark:bg-emerald-400/15"
                   />
                 )}
                 <Icon className="w-5 h-5" />

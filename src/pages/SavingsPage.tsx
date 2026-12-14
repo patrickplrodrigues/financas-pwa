@@ -128,25 +128,25 @@ export const SavingsPage: React.FC = () => {
 
       {/* Top Balance Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-4">
-          <div className="text-xs opacity-90">Poupança Líquida</div>
-          <div className="text-2xl font-extrabold tabular-nums mt-1">
+        <div className="rounded-[24px] hero-wallet text-white p-5">
+          <div className="text-xs font-semibold text-white/85">Poupança Líquida</div>
+          <div className="font-display text-2xl sm:text-3xl font-extrabold tabular-nums mt-1">
             {formatEUR(summary.poupancaLiquida)}
           </div>
-          <div className="text-[11px] opacity-85 mt-1">Disponível em conta</div>
+          <div className="text-[11px] text-white/80 mt-1">Disponível em conta</div>
         </div>
 
-        <div className="rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-700 text-white p-4">
-          <div className="text-xs opacity-90">Património Total</div>
-          <div className="text-2xl font-extrabold tabular-nums mt-1">
+        <div className="rounded-[24px] hero-obsidian text-white p-5">
+          <div className="text-xs font-semibold text-indigo-200/85">Património Total</div>
+          <div className="font-display text-2xl sm:text-3xl font-extrabold tabular-nums mt-1">
             {formatEUR(summary.patrimonioTotal)}
           </div>
-          <div className="text-[11px] opacity-85 mt-1">c/ Investimentos e Empréstimos</div>
+          <div className="text-[11px] text-slate-300/75 mt-1">c/ Investimentos e Empréstimos</div>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4">
-          <div className="text-xs text-slate-500">Entradas Extra</div>
-          <div className="text-xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400 mt-1">
+        <div className="rounded-[24px] ios-card p-5">
+          <div className="text-xs font-medium text-slate-500">Entradas Extra</div>
+          <div className="font-display text-xl sm:text-2xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400 mt-1">
             +{formatEUR(summary.entradasExtra)}
           </div>
           <div className="text-[11px] text-slate-400 mt-1">
@@ -154,9 +154,9 @@ export const SavingsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4">
-          <div className="text-xs text-slate-500">Saídas & Investimentos</div>
-          <div className="text-xl font-extrabold tabular-nums text-rose-500 mt-1">
+        <div className="rounded-[24px] ios-card p-5">
+          <div className="text-xs font-medium text-slate-500">Saídas & Investimentos</div>
+          <div className="font-display text-xl sm:text-2xl font-extrabold tabular-nums text-rose-500 mt-1">
             -{formatEUR(summary.saidasExtra)}
           </div>
           <div className="text-[11px] text-slate-400 mt-1">
@@ -167,7 +167,7 @@ export const SavingsPage: React.FC = () => {
 
       {/* Main Split: Movements (Left) + Monthly Rollup (Right) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <section className="xl:col-span-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
+        <section className="xl:col-span-8 rounded-[26px] ios-card overflow-hidden">
           {/* Kind Tabs */}
           <div className="p-3 border-b border-slate-200/70 dark:border-slate-800 flex gap-1.5 overflow-x-auto">
             {(['saida', 'entrada', 'investimento', 'emprestimo'] as SavingsMovementKind[]).map(
@@ -345,7 +345,7 @@ export const SavingsPage: React.FC = () => {
         </section>
 
         {/* Monthly Savings Rollup */}
-        <section className="xl:col-span-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-3">
+        <section className="xl:col-span-4 rounded-[26px] ios-card p-5 sm:p-6 space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="font-bold text-base">Poupança Mensal</h2>
             <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">

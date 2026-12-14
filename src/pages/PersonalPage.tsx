@@ -160,31 +160,37 @@ export const PersonalPage: React.FC = () => {
 
       {/* Top KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4">
-          <div className="text-xs text-slate-500 mb-1">Valor Mensal ({MONTHS_SHORT_PT[mIdx]})</div>
+        <div className="rounded-[22px] ios-card p-4 sm:p-5">
+          <div className="text-xs font-medium text-slate-500 mb-1">
+            Valor Mensal ({MONTHS_SHORT_PT[mIdx]})
+          </div>
           <div className="flex items-center gap-1">
             <input
               type="number"
               step="0.01"
               value={personalMonth.allowance}
               onChange={(e) => updatePersonalAllowance(partner, mIdx, Number(e.target.value) || 0)}
-              className="w-24 bg-slate-50 dark:bg-slate-800 rounded-lg px-2 py-1 text-lg font-extrabold tabular-nums"
+              className="w-24 bg-slate-100/80 dark:bg-white/[0.06] rounded-xl px-2.5 py-1 font-display text-lg font-extrabold tabular-nums"
             />
             <span className="text-sm font-bold text-slate-400">€</span>
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4">
-          <div className="text-xs text-slate-500">Gasto Total ({MONTHS_SHORT_PT[mIdx]})</div>
-          <div className="text-xl font-extrabold tabular-nums mt-1">
+        <div className="rounded-[22px] ios-card p-4 sm:p-5">
+          <div className="text-xs font-medium text-slate-500">
+            Gasto Total ({MONTHS_SHORT_PT[mIdx]})
+          </div>
+          <div className="font-display text-xl sm:text-2xl font-extrabold tabular-nums mt-1">
             {formatEUR(monthTotals.gastoTotal)}
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4">
-          <div className="text-xs text-slate-500">Valor Atual ({MONTHS_SHORT_PT[mIdx]})</div>
+        <div className="rounded-[22px] ios-card p-4 sm:p-5">
+          <div className="text-xs font-medium text-slate-500">
+            Valor Atual ({MONTHS_SHORT_PT[mIdx]})
+          </div>
           <div
-            className={`text-xl font-extrabold tabular-nums mt-1 ${
+            className={`font-display text-xl sm:text-2xl font-extrabold tabular-nums mt-1 ${
               monthTotals.valorAtual >= 0
                 ? 'text-emerald-600 dark:text-emerald-400'
                 : 'text-rose-500'
@@ -194,12 +200,12 @@ export const PersonalPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-4">
-          <div className="text-xs opacity-90">Sobra Anual ({yearData.year})</div>
-          <div className="text-xl font-extrabold tabular-nums mt-1">
+        <div className="rounded-[22px] hero-wallet text-white p-4 sm:p-5">
+          <div className="text-xs font-semibold text-white/85">Sobra Anual ({yearData.year})</div>
+          <div className="font-display text-xl sm:text-2xl font-extrabold tabular-nums mt-1">
             {formatEUR(annualTotals.totalSobra)}
           </div>
-          <div className="text-[11px] opacity-85 tabular-nums">
+          <div className="text-[11px] text-white/80 tabular-nums mt-0.5">
             Total gasto: {formatEUR(annualTotals.totalGasto)}
           </div>
         </div>
@@ -207,7 +213,7 @@ export const PersonalPage: React.FC = () => {
 
       {/* Main Split: Monthly Gastos (Left) + Annual Sobra Table (Right) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <section className="xl:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
+        <section className="xl:col-span-7 rounded-[26px] ios-card overflow-hidden">
           <div className="px-5 py-4 border-b border-slate-200/70 dark:border-slate-800">
             <h2 className="font-bold text-base">
               Gastos — {MONTHS_PT[mIdx]} ({partner === 'patrick' ? 'Patrick' : 'Sofia'})
@@ -266,7 +272,7 @@ export const PersonalPage: React.FC = () => {
         </section>
 
         {/* Annual Sobra Table */}
-        <section className="xl:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs">
+        <section className="xl:col-span-5 rounded-[26px] ios-card p-5 sm:p-6">
           <h2 className="font-bold text-base mb-3">Sobra Mensal ({yearData.year})</h2>
           <div className="divide-y divide-slate-200/60 dark:divide-slate-800/60 text-sm tabular-nums">
             {annualTotals.monthly.map((row) => (
@@ -346,7 +352,7 @@ export const PersonalPage: React.FC = () => {
             return (
               <div
                 key={ledger.id}
-                className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden"
+                className="rounded-[26px] ios-card overflow-hidden"
               >
                 <div className="px-5 py-4 border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
                   <div>

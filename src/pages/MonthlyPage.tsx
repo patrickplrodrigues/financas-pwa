@@ -184,35 +184,35 @@ export const MonthlyPage: React.FC = () => {
       </div>
 
       {/* Month Summary Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4">
-          <div className="text-xs text-slate-500">Total Entradas</div>
-          <div className="text-xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400 mt-0.5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="rounded-[22px] ios-card p-4 sm:p-5">
+          <div className="text-xs font-medium text-slate-500">Total Entradas</div>
+          <div className="font-display text-xl sm:text-2xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400 mt-1">
             {formatEUR(totals.totalEntradas)}
           </div>
         </div>
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4">
-          <div className="text-xs text-slate-500">Despesa Esperada</div>
-          <div className="text-xl font-extrabold tabular-nums mt-0.5">
+        <div className="rounded-[22px] ios-card p-4 sm:p-5">
+          <div className="text-xs font-medium text-slate-500">Despesa Esperada</div>
+          <div className="font-display text-xl sm:text-2xl font-extrabold tabular-nums mt-1">
             {formatEUR(totals.despesaEsperado)}
           </div>
         </div>
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4">
-          <div className="text-xs text-slate-500">Despesa Real</div>
+        <div className="rounded-[22px] ios-card p-4 sm:p-5">
+          <div className="text-xs font-medium text-slate-500">Despesa Real</div>
           <div
-            className={`text-xl font-extrabold tabular-nums mt-0.5 ${
+            className={`font-display text-xl sm:text-2xl font-extrabold tabular-nums mt-1 ${
               totals.despesaReal > totals.despesaEsperado ? 'text-rose-500' : ''
             }`}
           >
             {formatEUR(totals.despesaReal)}
           </div>
         </div>
-        <div className="rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-4">
-          <div className="text-xs opacity-90">Poupança do Mês (Real)</div>
-          <div className="text-xl font-extrabold tabular-nums mt-0.5">
+        <div className="rounded-[22px] hero-wallet text-white p-4 sm:p-5">
+          <div className="text-xs font-semibold text-white/85">Poupança do Mês (Real)</div>
+          <div className="font-display text-xl sm:text-2xl font-extrabold tabular-nums mt-1">
             {formatEUR(totals.poupancaReal)}
           </div>
-          <div className="text-[11px] opacity-85 tabular-nums">
+          <div className="text-[11px] text-white/80 tabular-nums mt-0.5">
             Esperado: {formatEUR(totals.poupancaEsperado)}
           </div>
         </div>
@@ -225,7 +225,7 @@ export const MonthlyPage: React.FC = () => {
         const diff = hasAtual ? round2(atualOrdem - totals.poupancaReal) : 0;
         const isMatched = hasAtual && Math.abs(diff) < 0.01;
         return (
-          <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 px-5 py-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <section className="rounded-[24px] ios-card px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
                 <Landmark className="w-5 h-5" />
@@ -310,7 +310,7 @@ export const MonthlyPage: React.FC = () => {
       })()}
 
       {/* Entradas (Incomes + Meal Card Calculator) */}
-      <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs">
+      <section className="rounded-[26px] ios-card p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div>
             <h2 className="font-bold text-base">Entradas</h2>
@@ -424,7 +424,7 @@ export const MonthlyPage: React.FC = () => {
       {/* Main Split: Despesas (Left) + Extras (Right) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* Despesas Esperado vs Real */}
-        <section className="xl:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
+        <section className="xl:col-span-7 rounded-[26px] ios-card overflow-hidden">
           <div className="px-5 py-4 border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
             <div>
               <h2 className="font-bold text-base">Despesas — Esperado vs. Real</h2>
@@ -619,7 +619,7 @@ export const MonthlyPage: React.FC = () => {
         </section>
 
         {/* Monthly Extras List */}
-        <section className="xl:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
+        <section className="xl:col-span-5 rounded-[26px] ios-card overflow-hidden">
           <div className="px-5 py-4 border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-pink-500" />

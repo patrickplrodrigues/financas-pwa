@@ -144,21 +144,21 @@ export const TripsPage: React.FC = () => {
             <div className="space-y-5">
               {/* Trip Summary Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-5">
-                  <div className="text-xs opacity-90">Total da Viagem</div>
-                  <div className="text-2xl sm:text-3xl font-extrabold tabular-nums mt-1">
+                <div className="rounded-[24px] hero-wallet text-white p-5">
+                  <div className="text-xs font-semibold text-white/85">Total da Viagem</div>
+                  <div className="font-display text-2xl sm:text-3xl font-extrabold tabular-nums mt-1">
                     {formatEUR(totals.total)}
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5">
-                  <div className="text-xs text-slate-500">Valor por Pessoa</div>
-                  <div className="text-2xl sm:text-3xl font-extrabold tabular-nums text-indigo-600 dark:text-indigo-400 mt-1">
+                <div className="rounded-[24px] hero-obsidian text-white p-5">
+                  <div className="text-xs font-semibold text-indigo-200/85">Valor por Pessoa</div>
+                  <div className="font-display text-2xl sm:text-3xl font-extrabold tabular-nums mt-1">
                     {formatEUR(totals.perPerson)}
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 flex items-center justify-between">
+                <div className="rounded-[24px] ios-card p-5 flex items-center justify-between">
                   <div>
                     <div className="text-xs text-slate-500 flex items-center gap-1">
                       <Users className="w-3.5 h-3.5" /> Dividir por
@@ -188,7 +188,7 @@ export const TripsPage: React.FC = () => {
               </div>
 
               {/* Add Expense Form + Table */}
-              <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
+              <div className="rounded-[26px] ios-card overflow-hidden">
                 <form
                   onSubmit={handleAddItem}
                   className="p-4 bg-slate-50/70 dark:bg-slate-950/40 border-b border-slate-200/70 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start"
