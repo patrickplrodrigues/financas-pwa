@@ -10,9 +10,11 @@ import {
   Plus,
   Search,
   Sparkles,
+  Table2,
   X,
 } from 'lucide-react';
 import { useFinance } from '../store/FinanceContext';
+import { useToast } from '../components/ToastProvider';
 import {
   getCategoryReal,
   getMealCardsTotal,
@@ -25,8 +27,9 @@ import { AmountInput } from '../components/AmountInput';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { InlineEntryRow } from '../components/InlineEntryRow';
 import { APPLE_SPRING_SNAPPY, triggerHaptic } from '../lib/motion';
+import type { NavTab } from '../components/Layout';
 
-export const MonthlyPage: React.FC = () => {
+export const MonthlyPage: React.FC<{ onNavigate?: (tab: NavTab) => void }> = ({ onNavigate }) => {
   const {
     state,
     yearData,
@@ -42,6 +45,7 @@ export const MonthlyPage: React.FC = () => {
     updateExtraEntry,
     deleteExtraEntry,
   } = useFinance();
+  const { showToast } = useToast();
 
   const mIdx = state.activeMonth;
   const monthData = yearData.months[mIdx];
@@ -50,12 +54,15 @@ export const MonthlyPage: React.FC = () => {
   const [expandedCat, setExpandedCat] = useState<string | null>(null);
   const [editingEsperado, setEditingEsperado] = useState<string | null>(null);
   const [esperadoDraft, setEsperadoDraft] = useState('');
+  const [esperadoError, setEsperadoError] = useState<string | null>(null);
 
-  // Inline entry form for expanded category
+  // Collapsible Entradas & Reconciliação so daily Despesas/Extras sit at the top (F17)
+  const [incomesOpen, setIncomesOpen] = useState(totals.totalEntradas === 0);
+  const [reconcileOpen, setReconcileOpen] = useState(false);
+
   const [catLabel, setCatLabel] = useState('');
   const [catAmount, setCatAmount] = useState('');
 
-  // Inline entry form for Extras
   const [extraLabel, setExtraLabel] = useState('');
   const [extraAmount, setExtraAmount] = useState('');
   const [extraSearch, setExtraSearch] = useState('');
@@ -70,39 +77,96 @@ export const MonthlyPage: React.FC = () => {
 
   const handleSaveEsperado = (catId: string) => {
     const res = evaluateMathExpression(esperadoDraft);
-    if (res.ok) {
-      updateEsperado(mIdx, catId, res.value);
+    if (!res.ok) {
+      setEsperadoError('Valor inválido');
+      return;
     }
+    setEsperadoError(null);
+    updateEsperado(mIdx, catId, res.value);
     setEditingEsperado(null);
+    showToast({ message: `Esperado atualizado para ${formatEUR(res.value)}.`, tone: 'success' });
   };
 
   const handleAddCatEntry = (catId: string, defaultLabel: string) => {
     const res = evaluateMathExpression(catAmount);
     if (!res.ok) return;
+    const finalLabel = catLabel.trim() || defaultLabel;
     addCategoryEntry(mIdx, catId, {
-      label: catLabel.trim() || defaultLabel,
+      label: finalLabel,
       amount: res.value,
       expression: res.isExpression ? res.normalized : undefined,
       date: new Date().toISOString().slice(0, 10),
       createdBy: state.activeUser,
     });
+    triggerHaptic('success');
+    showToast({ message: `Adicionado: ${finalLabel} (${formatEUR(res.value)})`, tone: 'success' });
     setCatLabel('');
     setCatAmount('');
+  };
+
+  const handleDeleteCatEntry = (catId: string, item: { id: string; label: string; amount: number; expression?: string; date?: string; createdBy?: 'patrick' | 'sofia' }) => {
+    deleteCategoryEntry(mIdx, catId, item.id);
+    showToast({
+      message: `Apagado: ${item.label}`,
+      onUndo: () =>
+        addCategoryEntry(mIdx, catId, {
+          label: item.label,
+          amount: item.amount,
+          expression: item.expression,
+          date: item.date,
+          createdBy: item.createdBy,
+        }),
+    });
   };
 
   const handleAddExtra = (e?: React.FormEvent) => {
     e?.preventDefault();
     const res = evaluateMathExpression(extraAmount);
     if (!res.ok) return;
+    const finalLabel = extraLabel.trim() || 'Extra';
     addExtraEntry(mIdx, {
-      label: extraLabel.trim() || 'Extra',
+      label: finalLabel,
       amount: res.value,
       expression: res.isExpression ? res.normalized : undefined,
       date: new Date().toISOString().slice(0, 10),
       createdBy: state.activeUser,
     });
+    triggerHaptic('success');
+    showToast({ message: `Adicionado: ${finalLabel} (${formatEUR(res.value)})`, tone: 'success' });
     setExtraLabel('');
     setExtraAmount('');
+  };
+
+  const handleDeleteExtra = (item: { id: string; label: string; amount: number; expression?: string; date?: string; createdBy?: 'patrick' | 'sofia' }) => {
+    deleteExtraEntry(mIdx, item.id);
+    showToast({
+      message: `Apagado: ${item.label}`,
+      onUndo: () =>
+        addExtraEntry(mIdx, {
+          label: item.label,
+          amount: item.amount,
+          expression: item.expression,
+          date: item.date,
+          createdBy: item.createdBy,
+        }),
+    });
+  };
+
+  const handleCopyEsperado = () => {
+    const hasExisting = totals.despesaEsperado > 0;
+    if (
+      hasExisting &&
+      !window.confirm(
+        `Substituir os valores Esperados de ${MONTHS_PT[mIdx]} pelos de ${MONTHS_PT[mIdx - 1]}?`
+      )
+    ) {
+      return;
+    }
+    copyEsperadoFromPreviousMonth(mIdx);
+    showToast({
+      message: `Esperado copiado de ${MONTHS_PT[mIdx - 1]}.`,
+      tone: 'success',
+    });
   };
 
   const handleMealDaysChange = (who: 'trick' | 'fi', daysRaw: string) => {
@@ -123,27 +187,49 @@ export const MonthlyPage: React.FC = () => {
 
   const handleSyncAlimentacao = () => {
     const mealTotal = getMealCardsTotal(monthData.incomes);
+    const prevVal = monthData.esperado['alimentacao'] || 0;
     updateEsperado(mIdx, 'alimentacao', mealTotal);
+    showToast({
+      message: `Alimentação atualizada para ${formatEUR(mealTotal)}.`,
+      tone: 'success',
+      onUndo: () => updateEsperado(mIdx, 'alimentacao', prevVal),
+    });
   };
+
+  const atualOrdem = monthData.atualOrdem;
+  const hasAtual = atualOrdem !== undefined;
+  const diff = hasAtual ? round2(atualOrdem - totals.poupancaReal) : 0;
+  const isMatched = hasAtual && Math.abs(diff) < 0.01;
 
   return (
     <div className="space-y-6">
-      {/* Header + Month Pills */}
+      {/* Header + Month Switcher */}
       <div className="space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            <h1 className="text-3xl sm:text-4xl tracking-tight">
               {MONTHS_PT[mIdx]} {yearData.year}
             </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              Finanças Conjuntas · Entradas, Esperado vs. Real e Extras
+            <p className="text-sm text-stone-600 dark:text-stone-400 mt-1">
+              Finanças conjuntas · Entradas, Esperado vs. Real e Extras
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {onNavigate && (
+              <button
+                type="button"
+                onClick={() => onNavigate('annual')}
+                className="pressable inline-flex items-center gap-1.5 rounded-[10px] border border-[#E5E0D6] dark:border-[#2C2925] bg-white dark:bg-[#1A1917] px-3 py-2 text-xs font-semibold hover:bg-[#F1EEE7] dark:hover:bg-[#23211E]"
+              >
+                <Table2 className="w-3.5 h-3.5" />
+                Grelha Anual
+              </button>
+            )}
             {mIdx > 0 && (
               <button
-                onClick={() => copyEsperadoFromPreviousMonth(mIdx)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition"
+                type="button"
+                onClick={handleCopyEsperado}
+                className="pressable inline-flex items-center gap-1.5 rounded-[10px] border border-[#E5E0D6] dark:border-[#2C2925] bg-white dark:bg-[#1A1917] px-3 py-2 text-xs font-semibold hover:bg-[#F1EEE7] dark:hover:bg-[#23211E]"
               >
                 <Copy className="w-3.5 h-3.5" />
                 Copiar Esperado de {MONTHS_SHORT_PT[mIdx - 1]}
@@ -158,22 +244,23 @@ export const MonthlyPage: React.FC = () => {
             return (
               <button
                 key={label}
+                type="button"
                 onClick={() => {
                   triggerHaptic('light');
                   setActiveMonth(idx);
                   setExpandedCat(null);
                 }}
-                className={`pressable relative z-10 px-3.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition-colors ${
+                className={`pressable relative z-10 px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-colors ${
                   active
-                    ? 'text-white'
-                    : 'bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-emerald-500/40'
+                    ? 'text-[#F7F5F0] dark:text-[#181715]'
+                    : 'bg-white dark:bg-[#1A1917] border border-[#E5E0D6] dark:border-[#2C2925] text-stone-700 dark:text-stone-300'
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="monthly-month-pill"
                     transition={APPLE_SPRING_SNAPPY}
-                    className="absolute inset-0 -z-10 rounded-xl bg-emerald-600 shadow-xs"
+                    className="absolute inset-0 -z-10 rounded-full bg-[#181715] dark:bg-[#F4F2EC]"
                   />
                 )}
                 {label}
@@ -183,78 +270,243 @@ export const MonthlyPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Month Summary Strip */}
+      {/* Compact Month Summary Strip (Single hero highlight on Poupança do Mês) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="rounded-[22px] ios-card p-4 sm:p-5">
-          <div className="text-xs font-medium text-slate-500">Total Entradas</div>
-          <div className="font-display text-xl sm:text-2xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400 mt-1">
+        <div className="ledger-card p-4">
+          <div className="text-xs font-medium text-stone-600 dark:text-stone-400">Total Entradas</div>
+          <div className="font-display text-xl sm:text-2xl font-bold tabular-nums text-[#14532D] dark:text-emerald-400 mt-1">
             {formatEUR(totals.totalEntradas)}
           </div>
         </div>
-        <div className="rounded-[22px] ios-card p-4 sm:p-5">
-          <div className="text-xs font-medium text-slate-500">Despesa Esperada</div>
-          <div className="font-display text-xl sm:text-2xl font-extrabold tabular-nums mt-1">
+        <div className="ledger-card p-4">
+          <div className="text-xs font-medium text-stone-600 dark:text-stone-400">
+            Despesa Esperada
+          </div>
+          <div className="font-display text-xl sm:text-2xl font-bold tabular-nums mt-1">
             {formatEUR(totals.despesaEsperado)}
           </div>
         </div>
-        <div className="rounded-[22px] ios-card p-4 sm:p-5">
-          <div className="text-xs font-medium text-slate-500">Despesa Real</div>
+        <div className="ledger-card p-4">
+          <div className="text-xs font-medium text-stone-600 dark:text-stone-400">Despesa Real</div>
           <div
-            className={`font-display text-xl sm:text-2xl font-extrabold tabular-nums mt-1 ${
-              totals.despesaReal > totals.despesaEsperado ? 'text-rose-500' : ''
+            className={`font-display text-xl sm:text-2xl font-bold tabular-nums mt-1 ${
+              totals.despesaReal > totals.despesaEsperado ? 'text-rose-700 dark:text-rose-400' : ''
             }`}
           >
             {formatEUR(totals.despesaReal)}
           </div>
         </div>
-        <div className="rounded-[22px] hero-wallet text-white p-4 sm:p-5">
-          <div className="text-xs font-semibold text-white/85">Poupança do Mês (Real)</div>
-          <div className="font-display text-xl sm:text-2xl font-extrabold tabular-nums mt-1">
+        <div className="ledger-hero p-4">
+          <div className="text-xs font-semibold text-emerald-200/85">Poupança do Mês (Real)</div>
+          <div className="font-display text-xl sm:text-2xl font-bold tabular-nums mt-1">
             {formatEUR(totals.poupancaReal)}
           </div>
-          <div className="text-[11px] text-white/80 tabular-nums mt-0.5">
+          <div className="text-[11px] text-emerald-100/75 tabular-nums mt-0.5">
             Esperado: {formatEUR(totals.poupancaEsperado)}
           </div>
         </div>
       </div>
 
-      {/* Atual Ordem (Bank Reconciliation) */}
-      {(() => {
-        const atualOrdem = monthData.atualOrdem;
-        const hasAtual = atualOrdem !== undefined;
-        const diff = hasAtual ? round2(atualOrdem - totals.poupancaReal) : 0;
-        const isMatched = hasAtual && Math.abs(diff) < 0.01;
-        return (
-          <section className="rounded-[24px] ios-card px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-                <Landmark className="w-5 h-5" />
-              </div>
-              <div>
-                <h2 className="font-bold text-sm sm:text-base">Reconciliação — Atual Ordem</h2>
-                <p className="text-xs text-slate-500">
-                  Compara o saldo real na conta à ordem com a poupança calculada pela app (
-                  <span className="font-semibold tabular-nums text-slate-700 dark:text-slate-300">
-                    {formatEUR(totals.poupancaReal)}
-                  </span>
-                  )
-                </p>
+      {/* Collapsible Bar: Entradas + Atual Ordem (keeps daily Despesas & Extras high on screen, F17) */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+        {/* Entradas Accordion */}
+        <section className="ledger-card overflow-hidden">
+          <button
+            type="button"
+            aria-expanded={incomesOpen}
+            onClick={() => setIncomesOpen((o) => !o)}
+            className="w-full px-5 py-3.5 flex items-center justify-between gap-2 hover:bg-[#F7F5F0]/70 dark:hover:bg-[#23211E]/60 transition-colors"
+          >
+            <div className="text-left">
+              <div className="font-bold text-sm">Entradas & Cartões Refeição</div>
+              <div className="text-xs text-stone-600 dark:text-stone-400 tabular-nums">
+                Total: {formatEUR(totals.totalEntradas)} · Refeição:{' '}
+                {formatEUR(getMealCardsTotal(monthData.incomes))}
               </div>
             </div>
+            {incomesOpen ? (
+              <ChevronDown className="w-4 h-4 text-stone-500" />
+            ) : (
+              <ChevronRight className="w-4 h-4 text-stone-500" />
+            )}
+          </button>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5">
+          {incomesOpen && (
+            <div className="px-5 pb-5 pt-3 border-t border-[#E5E0D6] dark:border-[#2C2925] space-y-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs text-stone-600 dark:text-stone-400">
+                  Subs. alimentação: Patrick {formatEUR(yearData.mealRateTrick)}/dia · Sofia{' '}
+                  {formatEUR(yearData.mealRateFi)}/dia
+                </p>
+                <button
+                  type="button"
+                  onClick={handleSyncAlimentacao}
+                  className="pressable inline-flex items-center gap-1.5 rounded-full bg-[#14532D]/10 dark:bg-emerald-500/15 text-[#14532D] dark:text-emerald-400 px-3 py-1 text-xs font-semibold"
+                >
+                  <Link2 className="w-3.5 h-3.5" />
+                  Usar em Alimentação ({formatEUR(getMealCardsTotal(monthData.incomes))})
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="p-3 rounded-[12px] bg-[#F7F5F0] dark:bg-[#23211E] border border-[#E5E0D6] dark:border-[#2C2925]">
+                  <label
+                    htmlFor="inc-sofia"
+                    className="block text-xs font-semibold text-stone-600 dark:text-stone-400 mb-1"
+                  >
+                    Salário Sofia (€)
+                  </label>
+                  <input
+                    id="inc-sofia"
+                    type="number"
+                    step="0.01"
+                    value={monthData.incomes.salarioSofia || ''}
+                    onChange={(e) =>
+                      updateMonthlyIncome(mIdx, { salarioSofia: Number(e.target.value) || 0 })
+                    }
+                    className="w-full bg-white dark:bg-[#1A1917] rounded-[8px] border border-[#E5E0D6] dark:border-[#2C2925] px-2.5 py-1.5 text-sm font-bold tabular-nums"
+                  />
+                </div>
+
+                <div className="p-3 rounded-[12px] bg-[#F7F5F0] dark:bg-[#23211E] border border-[#E5E0D6] dark:border-[#2C2925]">
+                  <label
+                    htmlFor="inc-patrick"
+                    className="block text-xs font-semibold text-stone-600 dark:text-stone-400 mb-1"
+                  >
+                    Salário Patrick (€)
+                  </label>
+                  <input
+                    id="inc-patrick"
+                    type="number"
+                    step="0.01"
+                    value={monthData.incomes.salarioPatrick || ''}
+                    onChange={(e) =>
+                      updateMonthlyIncome(mIdx, { salarioPatrick: Number(e.target.value) || 0 })
+                    }
+                    className="w-full bg-white dark:bg-[#1A1917] rounded-[8px] border border-[#E5E0D6] dark:border-[#2C2925] px-2.5 py-1.5 text-sm font-bold tabular-nums"
+                  />
+                </div>
+
+                <div className="p-3 rounded-[12px] bg-[#F7F5F0] dark:bg-[#23211E] border border-[#E5E0D6] dark:border-[#2C2925]">
+                  <div className="flex items-center justify-between mb-1">
+                    <label
+                      htmlFor="inc-meal-patrick"
+                      className="text-xs font-semibold text-stone-600 dark:text-stone-400"
+                    >
+                      Cartão Ref. Patrick
+                    </label>
+                    <div className="flex items-center gap-1">
+                      <input
+                        type="number"
+                        aria-label="Dias úteis cartão refeição Patrick"
+                        min={0}
+                        max={31}
+                        placeholder="Dias"
+                        value={monthData.incomes.cartaoRefeicaoTrickDays ?? ''}
+                        onChange={(e) => handleMealDaysChange('trick', e.target.value)}
+                        className="w-13 rounded border border-[#E5E0D6] dark:border-[#2C2925] bg-white dark:bg-[#1A1917] px-1.5 py-0.5 text-[11px] tabular-nums text-center"
+                      />
+                      <span className="text-[11px] text-stone-600 dark:text-stone-400">dias</span>
+                    </div>
+                  </div>
+                  <input
+                    id="inc-meal-patrick"
+                    type="number"
+                    step="0.01"
+                    value={monthData.incomes.cartaoRefeicaoTrick || ''}
+                    onChange={(e) =>
+                      updateMonthlyIncome(mIdx, {
+                        cartaoRefeicaoTrick: Number(e.target.value) || 0,
+                        cartaoRefeicaoTrickDays: undefined,
+                      })
+                    }
+                    className="w-full bg-white dark:bg-[#1A1917] rounded-[8px] border border-[#E5E0D6] dark:border-[#2C2925] px-2.5 py-1.5 text-sm font-bold tabular-nums"
+                  />
+                </div>
+
+                <div className="p-3 rounded-[12px] bg-[#F7F5F0] dark:bg-[#23211E] border border-[#E5E0D6] dark:border-[#2C2925]">
+                  <div className="flex items-center justify-between mb-1">
+                    <label
+                      htmlFor="inc-meal-sofia"
+                      className="text-xs font-semibold text-stone-600 dark:text-stone-400"
+                    >
+                      Cartão Ref. Sofia
+                    </label>
+                    <div className="flex items-center gap-1">
+                      <input
+                        type="number"
+                        aria-label="Dias úteis cartão refeição Sofia"
+                        min={0}
+                        max={31}
+                        placeholder="Dias"
+                        value={monthData.incomes.cartaoRefeicaoFiDays ?? ''}
+                        onChange={(e) => handleMealDaysChange('fi', e.target.value)}
+                        className="w-13 rounded border border-[#E5E0D6] dark:border-[#2C2925] bg-white dark:bg-[#1A1917] px-1.5 py-0.5 text-[11px] tabular-nums text-center"
+                      />
+                      <span className="text-[11px] text-stone-600 dark:text-stone-400">dias</span>
+                    </div>
+                  </div>
+                  <input
+                    id="inc-meal-sofia"
+                    type="number"
+                    step="0.01"
+                    value={monthData.incomes.cartaoRefeicaoFi || ''}
+                    onChange={(e) =>
+                      updateMonthlyIncome(mIdx, {
+                        cartaoRefeicaoFi: Number(e.target.value) || 0,
+                        cartaoRefeicaoFiDays: undefined,
+                      })
+                    }
+                    className="w-full bg-white dark:bg-[#1A1917] rounded-[8px] border border-[#E5E0D6] dark:border-[#2C2925] px-2.5 py-1.5 text-sm font-bold tabular-nums"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* Atual Ordem Reconciliation Accordion */}
+        <section className="ledger-card overflow-hidden">
+          <button
+            type="button"
+            aria-expanded={reconcileOpen}
+            onClick={() => setReconcileOpen((o) => !o)}
+            className="w-full px-5 py-3.5 flex items-center justify-between gap-2 hover:bg-[#F7F5F0]/70 dark:hover:bg-[#23211E]/60 transition-colors"
+          >
+            <div className="flex items-center gap-2.5 text-left">
+              <Landmark className="w-4 h-4 text-stone-600 dark:text-stone-400 shrink-0" />
+              <div>
+                <div className="font-bold text-sm">Reconciliação — Atual Ordem</div>
+                <div className="text-xs text-stone-600 dark:text-stone-400 tabular-nums">
+                  {hasAtual
+                    ? isMatched
+                      ? `Reconciliado (${formatEUR(atualOrdem!)})`
+                      : `Diferença: ${diff > 0 ? `+${formatEUR(diff)}` : formatEUR(diff)}`
+                    : 'Compara o saldo real do banco com a app'}
+                </div>
+              </div>
+            </div>
+            {reconcileOpen ? (
+              <ChevronDown className="w-4 h-4 text-stone-500" />
+            ) : (
+              <ChevronRight className="w-4 h-4 text-stone-500" />
+            )}
+          </button>
+
+          {reconcileOpen && (
+            <div className="px-5 pb-4 pt-3 border-t border-[#E5E0D6] dark:border-[#2C2925] flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
                 <label
                   htmlFor="atual-ordem-input"
-                  className="text-xs font-medium text-slate-500 whitespace-nowrap"
+                  className="text-xs font-semibold text-stone-600 dark:text-stone-400"
                 >
-                  Atual Ordem:
+                  Saldo no banco (€):
                 </label>
                 <input
                   id="atual-ordem-input"
                   type="number"
                   step="0.01"
-                  placeholder="Saldo real"
+                  placeholder="0,00"
                   value={atualOrdem ?? ''}
                   onChange={(e) => {
                     const raw = e.target.value;
@@ -265,288 +517,190 @@ export const MonthlyPage: React.FC = () => {
                       if (Number.isFinite(num)) updateAtualOrdem(mIdx, num);
                     }
                   }}
-                  className="w-28 text-right bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1 text-sm font-bold tabular-nums focus:border-emerald-500 focus:outline-none"
+                  className="w-28 text-right bg-[#F7F5F0] dark:bg-[#23211E] rounded-[10px] border border-[#E5E0D6] dark:border-[#2C2925] px-2.5 py-1.5 text-sm font-bold tabular-nums"
                 />
-                <span className="text-xs font-bold text-slate-400">€</span>
                 {hasAtual && (
                   <button
                     type="button"
                     onClick={() => updateAtualOrdem(mIdx, undefined)}
-                    className="p-0.5 text-slate-400 hover:text-rose-500 transition"
-                    title="Limpar Atual Ordem"
-                    aria-label="Limpar Atual Ordem"
+                    className="pressable p-2 text-stone-600 hover:text-rose-700"
+                    aria-label="Limpar saldo Atual Ordem"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <X className="w-4 h-4" />
                   </button>
                 )}
               </div>
 
-              {hasAtual ? (
-                isMatched ? (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 text-xs font-bold tabular-nums">
+              {hasAtual &&
+                (isMatched ? (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#14532D]/10 dark:bg-emerald-500/15 text-[#14532D] dark:text-emerald-400 text-xs font-bold tabular-nums">
                     <CheckCircle2 className="w-4 h-4" />
                     Reconciliado (0,00 €)
                   </span>
                 ) : (
                   <span
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold tabular-nums ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold tabular-nums ${
                       diff > 0
-                        ? 'bg-sky-500/12 text-sky-700 dark:text-sky-400'
-                        : 'bg-rose-500/12 text-rose-600 dark:text-rose-400'
+                        ? 'bg-sky-500/12 text-sky-800 dark:text-sky-300'
+                        : 'bg-rose-500/12 text-rose-700 dark:text-rose-400'
                     }`}
                   >
-                    Diferença: {diff > 0 ? `+${formatEUR(diff)}` : formatEUR(diff)}
-                    <span className="font-normal opacity-80">
-                      ({diff > 0 ? 'a mais no banco' : 'a menos no banco'})
-                    </span>
+                    {diff > 0 ? `+${formatEUR(diff)}` : formatEUR(diff)} (
+                    {diff > 0 ? 'a mais no banco' : 'a menos no banco'})
                   </span>
-                )
-              ) : (
-                <span className="text-xs text-slate-400">Sem saldo inserido</span>
-              )}
+                ))}
             </div>
-          </section>
-        );
-      })()}
-
-      {/* Entradas (Incomes + Meal Card Calculator) */}
-      <section className="rounded-[26px] ios-card p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div>
-            <h2 className="font-bold text-base">Entradas</h2>
-            <p className="text-xs text-slate-500">
-              Subs. alimentação: Trick {formatEUR(yearData.mealRateTrick)}/dia · Fi{' '}
-              {formatEUR(yearData.mealRateFi)}/dia
-            </p>
-          </div>
-          <button
-            onClick={handleSyncAlimentacao}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 px-3 py-1.5 text-xs font-semibold hover:bg-emerald-500/20 transition"
-          >
-            <Link2 className="w-3.5 h-3.5" />
-            Usar Cartões em Alimentação ({formatEUR(getMealCardsTotal(monthData.incomes))})
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {/* Salário Sofia */}
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
-            <label className="block text-xs font-medium text-slate-500 mb-1">Salário Sofia (€)</label>
-            <input
-              type="number"
-              step="0.01"
-              value={monthData.incomes.salarioSofia || ''}
-              onChange={(e) =>
-                updateMonthlyIncome(mIdx, { salarioSofia: Number(e.target.value) || 0 })
-              }
-              className="w-full bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-sm font-bold tabular-nums"
-            />
-          </div>
-
-          {/* Salário Patrick */}
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
-            <label className="block text-xs font-medium text-slate-500 mb-1">Salário Patrick (€)</label>
-            <input
-              type="number"
-              step="0.01"
-              value={monthData.incomes.salarioPatrick || ''}
-              onChange={(e) =>
-                updateMonthlyIncome(mIdx, { salarioPatrick: Number(e.target.value) || 0 })
-              }
-              className="w-full bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-sm font-bold tabular-nums"
-            />
-          </div>
-
-          {/* Cartão Refeição Trick */}
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
-            <div className="flex items-center justify-between mb-1">
-              <label className="text-xs font-medium text-slate-500">Cartão Ref. Trick</label>
-              <div className="flex items-center gap-1">
-                <input
-                  type="number"
-                  min={0}
-                  max={31}
-                  placeholder="Dias"
-                  value={monthData.incomes.cartaoRefeicaoTrickDays ?? ''}
-                  onChange={(e) => handleMealDaysChange('trick', e.target.value)}
-                  className="w-13 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-0.5 text-[11px] tabular-nums text-center"
-                />
-                <span className="text-[10px] text-slate-400">dias</span>
-              </div>
-            </div>
-            <input
-              type="number"
-              step="0.01"
-              value={monthData.incomes.cartaoRefeicaoTrick || ''}
-              onChange={(e) =>
-                updateMonthlyIncome(mIdx, {
-                  cartaoRefeicaoTrick: Number(e.target.value) || 0,
-                  cartaoRefeicaoTrickDays: undefined,
-                })
-              }
-              className="w-full bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-sm font-bold tabular-nums"
-            />
-          </div>
-
-          {/* Cartão Refeição Fi */}
-          <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60">
-            <div className="flex items-center justify-between mb-1">
-              <label className="text-xs font-medium text-slate-500">Cartão Ref. Fi</label>
-              <div className="flex items-center gap-1">
-                <input
-                  type="number"
-                  min={0}
-                  max={31}
-                  placeholder="Dias"
-                  value={monthData.incomes.cartaoRefeicaoFiDays ?? ''}
-                  onChange={(e) => handleMealDaysChange('fi', e.target.value)}
-                  className="w-13 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-0.5 text-[11px] tabular-nums text-center"
-                />
-                <span className="text-[10px] text-slate-400">dias</span>
-              </div>
-            </div>
-            <input
-              type="number"
-              step="0.01"
-              value={monthData.incomes.cartaoRefeicaoFi || ''}
-              onChange={(e) =>
-                updateMonthlyIncome(mIdx, {
-                  cartaoRefeicaoFi: Number(e.target.value) || 0,
-                  cartaoRefeicaoFiDays: undefined,
-                })
-              }
-              className="w-full bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-sm font-bold tabular-nums"
-            />
-          </div>
-        </div>
-      </section>
+          )}
+        </section>
+      </div>
 
       {/* Main Split: Despesas (Left) + Extras (Right) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* Despesas Esperado vs Real */}
-        <section className="xl:col-span-7 rounded-[26px] ios-card overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
-            <div>
-              <h2 className="font-bold text-base">Despesas — Esperado vs. Real</h2>
-              <p className="text-xs text-slate-500">
-                Toque numa categoria para ver ou adicionar recibos individuais
-              </p>
-            </div>
+        <section className="xl:col-span-7 ledger-card overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#E5E0D6] dark:border-[#2C2925]">
+            <h2 className="font-bold text-base">Despesas — Esperado vs. Real</h2>
+            <p className="text-xs text-stone-600 dark:text-stone-400">
+              Clica numa categoria para ver, editar ou adicionar recibos individuais
+            </p>
           </div>
 
-          <div className="divide-y divide-slate-200/70 dark:divide-slate-800/70">
+          <div className="divide-y divide-[#E5E0D6]/80 dark:divide-[#2C2925]">
             {yearData.categories.map((cat) => {
               const esp = monthData.esperado[cat.id] || 0;
               const real = getCategoryReal(monthData, cat.id, cat.isExtras);
-              const diff = round2(real - esp);
+              const diffCat = round2(real - esp);
               const pct = esp > 0 ? Math.min(100, Math.round((real / esp) * 100)) : real > 0 ? 100 : 0;
               const isOver = real > esp + 0.01 && esp > 0;
               const isExpanded = expandedCat === cat.id;
               const items = cat.isExtras ? monthData.extras : monthData.entries[cat.id] || [];
 
               return (
-                <div key={cat.id} className="transition">
-                  <div
-                    onClick={() => setExpandedCat(isExpanded ? null : cat.id)}
-                    className="px-4 sm:px-5 py-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div
-                          className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                          style={{ backgroundColor: `${cat.color}18`, color: cat.color }}
-                        >
-                          <CategoryIcon name={cat.icon} className="w-4 h-4" />
+                <div key={cat.id}>
+                  <div className="px-4 sm:px-5 py-3 flex items-center justify-between gap-3 hover:bg-[#F7F5F0]/60 dark:hover:bg-[#23211E]/50">
+                    {/* Expand trigger — semantic button (F4) */}
+                    <button
+                      type="button"
+                      aria-expanded={isExpanded}
+                      onClick={() => setExpandedCat(isExpanded ? null : cat.id)}
+                      className="flex-1 flex items-center gap-3 min-w-0 text-left py-0.5"
+                    >
+                      <div
+                        className="w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0"
+                        style={{ backgroundColor: `${cat.color}18`, color: cat.color }}
+                      >
+                        <CategoryIcon name={cat.icon} className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="font-semibold text-sm truncate flex items-center gap-1.5">
+                          {cat.name}
+                          <span className="text-xs font-normal text-stone-600 dark:text-stone-400">
+                            ({items.length})
+                          </span>
                         </div>
-                        <div className="min-w-0">
-                          <div className="font-semibold text-sm truncate flex items-center gap-1.5">
-                            {cat.name}
-                            <span className="text-[11px] font-normal text-slate-400">
-                              ({items.length})
-                            </span>
-                          </div>
-                          {/* Progress Bar */}
-                          <div className="w-28 sm:w-40 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 mt-1.5 overflow-hidden">
-                            <div
-                              className={`h-full rounded-full transition-all ${
-                                isOver ? 'bg-rose-500' : 'bg-emerald-500'
-                              }`}
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
+                        <div className="w-28 sm:w-40 h-1.5 rounded-full bg-[#E5E0D6] dark:bg-[#2C2925] mt-1.5 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all ${
+                              isOver ? 'bg-rose-600' : 'bg-[#15803D] dark:bg-emerald-500'
+                            }`}
+                            style={{ width: `${pct}%` }}
+                          />
                         </div>
                       </div>
+                    </button>
 
-                      <div className="flex items-center gap-3 sm:gap-5 shrink-0">
-                        {/* Esperado inline editable */}
-                        <div
-                          className="text-right"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setEditingEsperado(cat.id);
-                            setEsperadoDraft(String(esp).replace('.', ','));
-                          }}
-                        >
-                          <div className="text-[10px] uppercase tracking-wider text-slate-400">
-                            Esperado
-                          </div>
-                          {editingEsperado === cat.id ? (
+                    <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+                      {/* Esperado inline button (separated from accordion button, F4) */}
+                      <div className="text-right">
+                        <div className="text-[10px] uppercase tracking-wider text-stone-600 dark:text-stone-400">
+                          Esperado
+                        </div>
+                        {editingEsperado === cat.id ? (
+                          <div className="flex flex-col items-end">
                             <input
                               type="text"
                               autoFocus
+                              aria-label={`Valor esperado de ${cat.name}`}
                               value={esperadoDraft}
-                              onChange={(e) => setEsperadoDraft(e.target.value)}
+                              onChange={(e) => {
+                                setEsperadoDraft(e.target.value);
+                                setEsperadoError(null);
+                              }}
                               onBlur={() => handleSaveEsperado(cat.id)}
                               onKeyDown={(e) => {
                                 if (e.key === 'Enter') handleSaveEsperado(cat.id);
-                                if (e.key === 'Escape') setEditingEsperado(null);
+                                if (e.key === 'Escape') {
+                                  setEditingEsperado(null);
+                                  setEsperadoError(null);
+                                }
                               }}
-                              className="w-20 text-right rounded border border-emerald-500 bg-white dark:bg-slate-900 px-1.5 py-0.5 text-xs font-bold tabular-nums"
+                              className="w-20 text-right rounded border border-[#14532D] bg-white dark:bg-[#1A1917] px-1.5 py-0.5 text-xs font-bold tabular-nums"
                             />
-                          ) : (
-                            <div className="text-xs sm:text-sm font-medium tabular-nums text-slate-600 dark:text-slate-300 hover:text-emerald-600 underline decoration-dashed underline-offset-2">
-                              {formatEUR(esp)}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Real */}
-                        <div className="text-right min-w-[78px]">
-                          <div className="text-[10px] uppercase tracking-wider text-slate-400">
-                            Real
+                            {esperadoError && (
+                              <span className="text-[10px] text-rose-700 dark:text-rose-400">
+                                {esperadoError}
+                              </span>
+                            )}
                           </div>
-                          <div
-                            className={`text-sm font-bold tabular-nums ${
-                              isOver
-                                ? 'text-rose-500'
-                                : real > 0
-                                ? 'text-slate-900 dark:text-white'
-                                : 'text-slate-400'
-                            }`}
-                          >
-                            {formatEUR(real)}
-                          </div>
-                          {diff !== 0 && (
-                            <div
-                              className={`text-[10px] tabular-nums ${
-                                diff > 0 ? 'text-rose-500' : 'text-emerald-500'
-                              }`}
-                            >
-                              {diff > 0 ? `+${formatEUR(diff)}` : formatEUR(diff)}
-                            </div>
-                          )}
-                        </div>
-
-                        {isExpanded ? (
-                          <ChevronDown className="w-4 h-4 text-slate-400" />
                         ) : (
-                          <ChevronRight className="w-4 h-4 text-slate-400" />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingEsperado(cat.id);
+                              setEsperadoDraft(String(esp).replace('.', ','));
+                              setEsperadoError(null);
+                            }}
+                            className="text-xs sm:text-sm font-medium tabular-nums text-stone-700 dark:text-stone-300 hover:text-[#14532D] dark:hover:text-emerald-400 underline decoration-dashed underline-offset-2"
+                          >
+                            {formatEUR(esp)}
+                          </button>
                         )}
                       </div>
+
+                      {/* Real */}
+                      <div className="text-right min-w-[78px]">
+                        <div className="text-[10px] uppercase tracking-wider text-stone-600 dark:text-stone-400">
+                          Real
+                        </div>
+                        <div
+                          className={`text-sm font-bold tabular-nums ${
+                            isOver
+                              ? 'text-rose-700 dark:text-rose-400'
+                              : real > 0
+                              ? ''
+                              : 'text-stone-600 dark:text-stone-400'
+                          }`}
+                        >
+                          {formatEUR(real)}
+                        </div>
+                        {diffCat !== 0 && (
+                          <div
+                            className={`text-[11px] tabular-nums ${
+                              diffCat > 0
+                                ? 'text-rose-700 dark:text-rose-400'
+                                : 'text-[#14532D] dark:text-emerald-400'
+                            }`}
+                          >
+                            {diffCat > 0 ? `+${formatEUR(diffCat)}` : formatEUR(diffCat)}
+                          </div>
+                        )}
+                      </div>
+
+                      <button
+                        type="button"
+                        aria-label={isExpanded ? `Fechar ${cat.name}` : `Abrir ${cat.name}`}
+                        onClick={() => setExpandedCat(isExpanded ? null : cat.id)}
+                        className="p-1 text-stone-500"
+                      >
+                        {isExpanded ? (
+                          <ChevronDown className="w-4 h-4" />
+                        ) : (
+                          <ChevronRight className="w-4 h-4" />
+                        )}
+                      </button>
                     </div>
                   </div>
 
-                  {/* Expanded Itemized Entries Drawer */}
+                  {/* Expanded Drawer */}
                   <AnimatePresence initial={false}>
                     {isExpanded && (
                       <motion.div
@@ -557,9 +711,9 @@ export const MonthlyPage: React.FC = () => {
                         transition={APPLE_SPRING_SNAPPY}
                         className="overflow-hidden"
                       >
-                        <div className="px-4 sm:px-5 pb-4 pt-2 bg-slate-50/80 dark:bg-slate-950/50 border-t border-slate-200/60 dark:border-slate-800/60 space-y-3">
+                        <div className="px-4 sm:px-5 pb-4 pt-3 bg-[#F7F5F0]/80 dark:bg-[#111110]/60 border-t border-[#E5E0D6] dark:border-[#2C2925] space-y-3">
                           {cat.isExtras ? (
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs text-stone-600 dark:text-stone-400">
                               O valor Real de <strong>Extras</strong> é calculado automaticamente a
                               partir da lista de Extras ao lado ({monthData.extras.length} itens).
                             </p>
@@ -573,37 +727,40 @@ export const MonthlyPage: React.FC = () => {
                                       entry={item}
                                       variant="card"
                                       defaultLabel={cat.name}
-                                      onSave={(patch) => updateCategoryEntry(mIdx, cat.id, item.id, patch)}
-                                      onDelete={() => deleteCategoryEntry(mIdx, cat.id, item.id)}
+                                      onSave={(patch) => {
+                                        updateCategoryEntry(mIdx, cat.id, item.id, patch);
+                                        showToast({ message: 'Registo atualizado.', tone: 'success' });
+                                      }}
+                                      onDelete={() => handleDeleteCatEntry(cat.id, item)}
                                     />
                                   ))}
                                 </div>
                               )}
 
-                              {/* Quick-add entry for this category */}
                               <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 pt-1">
                                 <input
                                   type="text"
+                                  aria-label={`Descrição em ${cat.name}`}
                                   value={catLabel}
                                   onChange={(e) => setCatLabel(e.target.value)}
                                   placeholder={`Descrição (ex: ${cat.name})`}
-                                  className="sm:col-span-5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm"
+                                  className="sm:col-span-5 rounded-[10px] border border-[#E5E0D6] dark:border-[#2C2925] bg-white dark:bg-[#1A1917] px-3 py-2 text-sm"
                                 />
                                 <AmountInput
                                   value={catAmount}
                                   onChange={setCatAmount}
                                   placeholder="Valor ou 30+10"
-                                  className="sm:col-span-5"
+                                  className="sm:col-span-4"
                                   onEnter={() => handleAddCatEntry(cat.id, cat.name)}
                                 />
                                 <button
                                   type="button"
                                   onClick={() => handleAddCatEntry(cat.id, cat.name)}
                                   disabled={!evaluateMathExpression(catAmount).ok}
-                                  className="pressable sm:col-span-2 h-[42px] rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-semibold text-xs flex items-center justify-center gap-1"
+                                  className="pressable sm:col-span-3 h-[42px] rounded-[10px] bg-[#14532D] hover:bg-[#166534] dark:bg-emerald-600 disabled:opacity-40 text-white font-semibold text-xs flex items-center justify-center gap-1"
                                 >
                                   <Plus className="w-4 h-4" />
-                                  Juntar
+                                  Adicionar
                                 </button>
                               </div>
                             </>
@@ -619,34 +776,38 @@ export const MonthlyPage: React.FC = () => {
         </section>
 
         {/* Monthly Extras List */}
-        <section className="xl:col-span-5 rounded-[26px] ios-card overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
+        <section className="xl:col-span-5 ledger-card overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#E5E0D6] dark:border-[#2C2925] flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-pink-500" />
+              <Sparkles className="w-4 h-4 text-[#B45309] dark:text-amber-400" />
               <div>
                 <h2 className="font-bold text-base">Extras — {MONTHS_PT[mIdx]}</h2>
-                <p className="text-xs text-slate-500">{monthData.extras.length} movimentos</p>
+                <p className="text-xs text-stone-600 dark:text-stone-400">
+                  {monthData.extras.length} movimentos
+                </p>
               </div>
             </div>
             <div className="text-right">
-              <div className="text-[10px] uppercase tracking-wider text-slate-400">Total Extras</div>
-              <div className="text-base font-extrabold tabular-nums text-pink-600 dark:text-pink-400">
+              <div className="text-[10px] uppercase tracking-wider text-stone-600 dark:text-stone-400">
+                Total Extras
+              </div>
+              <div className="text-base font-bold tabular-nums text-[#B45309] dark:text-amber-400">
                 {formatEUR(extrasTotal)}
               </div>
             </div>
           </div>
 
-          {/* Add Extra Form */}
           <form
             onSubmit={handleAddExtra}
-            className="p-4 bg-slate-50/70 dark:bg-slate-950/40 border-b border-slate-200/70 dark:border-slate-800 space-y-2.5"
+            className="p-4 bg-[#F7F5F0]/70 dark:bg-[#111110]/50 border-b border-[#E5E0D6] dark:border-[#2C2925] space-y-2.5"
           >
             <input
               type="text"
+              aria-label="Descrição do novo extra"
               value={extraLabel}
               onChange={(e) => setExtraLabel(e.target.value)}
               placeholder="Novo extra (ex: Café, Farmácia, Prenda...)"
-              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-sm"
+              className="w-full rounded-[10px] border border-[#E5E0D6] dark:border-[#2C2925] bg-white dark:bg-[#1A1917] px-3.5 py-2 text-sm"
             />
             <div className="flex gap-2 items-start">
               <AmountInput
@@ -659,34 +820,33 @@ export const MonthlyPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={!evaluateMathExpression(extraAmount).ok}
-                className="h-[42px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-semibold text-sm flex items-center gap-1 transition shrink-0"
+                className="pressable h-[42px] px-4 rounded-[10px] bg-[#14532D] hover:bg-[#166534] dark:bg-emerald-600 disabled:opacity-40 text-white font-semibold text-sm flex items-center gap-1 shrink-0"
               >
                 <Plus className="w-4 h-4" />
-                Add
+                Adicionar
               </button>
             </div>
           </form>
 
-          {/* Search */}
           {monthData.extras.length > 5 && (
             <div className="px-4 pt-3">
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-stone-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
+                  aria-label="Filtrar extras do mês"
                   value={extraSearch}
                   onChange={(e) => setExtraSearch(e.target.value)}
                   placeholder="Filtrar extras..."
-                  className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 pl-8 pr-3 py-1.5 text-xs"
+                  className="w-full rounded-[10px] border border-[#E5E0D6] dark:border-[#2C2925] bg-[#F7F5F0] dark:bg-[#23211E] pl-8 pr-3 py-1.5 text-xs"
                 />
               </div>
             </div>
           )}
 
-          {/* Extras List */}
           <div className="p-4 space-y-2 max-h-[540px] overflow-y-auto">
             {filteredExtras.length === 0 ? (
-              <div className="text-center py-8 text-xs text-slate-400">
+              <div className="text-center py-8 text-xs text-stone-600 dark:text-stone-400">
                 Sem extras registados em {MONTHS_PT[mIdx]}.
               </div>
             ) : (
@@ -696,8 +856,11 @@ export const MonthlyPage: React.FC = () => {
                   entry={item}
                   variant="subtle"
                   defaultLabel="Extra"
-                  onSave={(patch) => updateExtraEntry(mIdx, item.id, patch)}
-                  onDelete={() => deleteExtraEntry(mIdx, item.id)}
+                  onSave={(patch) => {
+                    updateExtraEntry(mIdx, item.id, patch);
+                    showToast({ message: 'Extra atualizado.', tone: 'success' });
+                  }}
+                  onDelete={() => handleDeleteExtra(item)}
                 />
               ))
             )}

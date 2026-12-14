@@ -11,6 +11,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { useFinance } from '../store/FinanceContext';
+import { useToast } from '../components/ToastProvider';
 import { getAnnualSummary, getMovementTotal } from '../lib/calculations';
 import { formatEUR, MONTHS_PT } from '../lib/format';
 import { evaluateMathExpression } from '../lib/mathExpr';
@@ -56,6 +57,7 @@ export const SavingsPage: React.FC = () => {
     deleteSavingsMovement,
   } = useFinance();
 
+  const { showToast } = useToast();
   const summary = useMemo(() => getAnnualSummary(yearData), [yearData]);
 
   const [activeKind, setActiveKind] = useState<SavingsMovementKind>('saida');
@@ -84,6 +86,8 @@ export const SavingsPage: React.FC = () => {
       expression: res.isExpression ? res.normalized : undefined,
       date: new Date().toISOString().slice(0, 10),
     });
+    triggerHaptic('success');
+    showToast({ message: `Rubrica "${newLabel.trim()}" criada.`, tone: 'success' });
     setNewLabel('');
     setNewAmount('');
   };
@@ -91,14 +95,23 @@ export const SavingsPage: React.FC = () => {
   const handleAddSubEntry = (movementId: string, parentLabel: string) => {
     const res = evaluateMathExpression(subAmount);
     if (!res.ok) return;
+    const finalLabel = subLabel.trim() || `${parentLabel} (parcela)`;
     addSavingsSubEntry(movementId, {
-      label: subLabel.trim() || `${parentLabel} (extra)`,
+      label: finalLabel,
       amount: res.value,
       expression: res.isExpression ? res.normalized : undefined,
       date: new Date().toISOString().slice(0, 10),
     });
+    triggerHaptic('success');
+    showToast({ message: `Parcela adicionada (${formatEUR(res.value)}).`, tone: 'success' });
     setSubLabel('');
     setSubAmount('');
+  };
+
+  const handleDeleteMovement = (movId: string, label: string) => {
+    if (!window.confirm(`Apagar a rubrica "${label}" e todas as suas parcelas?`)) return;
+    deleteSavingsMovement(movId);
+    showToast({ message: `Rubrica "${label}" apagada.` });
   };
 
   return (
@@ -126,40 +139,48 @@ export const SavingsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Top Balance Cards */}
+      {/* Top Balance Cards — single focal ledger-hero, clean ledger-cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="rounded-[24px] hero-wallet text-white p-5">
-          <div className="text-xs font-semibold text-white/85">Poupança Líquida</div>
-          <div className="font-display text-2xl sm:text-3xl font-extrabold tabular-nums mt-1">
+        <div className="ledger-hero p-5">
+          <div className="text-xs font-semibold text-emerald-200/85">Poupança Líquida</div>
+          <div className="font-display text-2xl sm:text-3xl font-bold tabular-nums mt-1">
             {formatEUR(summary.poupancaLiquida)}
           </div>
-          <div className="text-[11px] text-white/80 mt-1">Disponível em conta</div>
+          <div className="text-[11px] text-emerald-100/75 mt-1">Disponível em conta</div>
         </div>
 
-        <div className="rounded-[24px] hero-obsidian text-white p-5">
-          <div className="text-xs font-semibold text-indigo-200/85">Património Total</div>
-          <div className="font-display text-2xl sm:text-3xl font-extrabold tabular-nums mt-1">
+        <div className="ledger-card p-5">
+          <div className="text-xs font-medium text-stone-600 dark:text-stone-400">
+            Património Total
+          </div>
+          <div className="font-display text-2xl sm:text-3xl font-bold tabular-nums mt-1">
             {formatEUR(summary.patrimonioTotal)}
           </div>
-          <div className="text-[11px] text-slate-300/75 mt-1">c/ Investimentos e Empréstimos</div>
+          <div className="text-[11px] text-stone-600 dark:text-stone-400 mt-1">
+            c/ Investimentos e Empréstimos
+          </div>
         </div>
 
-        <div className="rounded-[24px] ios-card p-5">
-          <div className="text-xs font-medium text-slate-500">Entradas Extra</div>
-          <div className="font-display text-xl sm:text-2xl font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400 mt-1">
+        <div className="ledger-card p-5">
+          <div className="text-xs font-medium text-stone-600 dark:text-stone-400">
+            Entradas Extra
+          </div>
+          <div className="font-display text-xl sm:text-2xl font-bold tabular-nums text-[#14532D] dark:text-emerald-400 mt-1">
             +{formatEUR(summary.entradasExtra)}
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">
+          <div className="text-[11px] text-stone-600 dark:text-stone-400 mt-1">
             + Mensal: {formatEUR(summary.somaPoupancaMensal)}
           </div>
         </div>
 
-        <div className="rounded-[24px] ios-card p-5">
-          <div className="text-xs font-medium text-slate-500">Saídas & Investimentos</div>
-          <div className="font-display text-xl sm:text-2xl font-extrabold tabular-nums text-rose-500 mt-1">
+        <div className="ledger-card p-5">
+          <div className="text-xs font-medium text-stone-600 dark:text-stone-400">
+            Saídas & Investimentos
+          </div>
+          <div className="font-display text-xl sm:text-2xl font-bold tabular-nums text-rose-700 dark:text-rose-400 mt-1">
             -{formatEUR(summary.saidasExtra)}
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">
+          <div className="text-[11px] text-stone-600 dark:text-stone-400 mt-1">
             Invest: {formatEUR(summary.investimentos)} · Emprést.: {formatEUR(summary.emprestimos)}
           </div>
         </div>
@@ -167,7 +188,7 @@ export const SavingsPage: React.FC = () => {
 
       {/* Main Split: Movements (Left) + Monthly Rollup (Right) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <section className="xl:col-span-8 rounded-[26px] ios-card overflow-hidden">
+        <section className="xl:col-span-8 ledger-card overflow-hidden">
           {/* Kind Tabs */}
           <div className="p-3 border-b border-slate-200/70 dark:border-slate-800 flex gap-1.5 overflow-x-auto">
             {(['saida', 'entrada', 'investimento', 'emprestimo'] as SavingsMovementKind[]).map(
@@ -245,36 +266,35 @@ export const SavingsPage: React.FC = () => {
                 const isExpanded = expandedId === mov.id;
                 return (
                   <div key={mov.id}>
-                    <div
-                      onClick={() => setExpandedId(isExpanded ? null : mov.id)}
-                      className="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="px-4 sm:px-5 py-3 flex items-center justify-between gap-3 hover:bg-[#F7F5F0]/60 dark:hover:bg-[#23211E]/50">
+                      <button
+                        type="button"
+                        aria-expanded={isExpanded}
+                        onClick={() => setExpandedId(isExpanded ? null : mov.id)}
+                        className="flex-1 flex items-center gap-2.5 min-w-0 text-left py-0.5"
+                      >
                         {isExpanded ? (
-                          <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+                          <ChevronDown className="w-4 h-4 text-stone-500 shrink-0" />
                         ) : (
-                          <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                          <ChevronRight className="w-4 h-4 text-stone-500 shrink-0" />
                         )}
                         <div className="min-w-0">
                           <div className="font-semibold text-sm truncate">{mov.label}</div>
-                          <div className="text-[11px] text-slate-400">
+                          <div className="text-xs text-stone-600 dark:text-stone-400">
                             {mov.entries.length}{' '}
                             {mov.entries.length === 1 ? 'parcela' : 'parcelas'}
                           </div>
                         </div>
-                      </div>
+                      </button>
 
-                      <div className="flex items-center gap-3 shrink-0">
-                        <span className="font-extrabold text-sm tabular-nums">
-                          {formatEUR(total)}
-                        </span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="font-bold text-sm tabular-nums">{formatEUR(total)}</span>
                         <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            deleteSavingsMovement(mov.id);
-                          }}
-                          className="p-1 text-slate-400 hover:text-rose-500 transition"
+                          type="button"
+                          onClick={() => handleDeleteMovement(mov.id, mov.label)}
+                          className="pressable min-w-9 min-h-9 rounded-[10px] flex items-center justify-center text-stone-500 hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-400"
                           title="Apagar rubrica"
+                          aria-label={`Apagar rubrica ${mov.label}`}
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -299,10 +319,25 @@ export const SavingsPage: React.FC = () => {
                                   entry={entry}
                                   variant="card"
                                   defaultLabel={mov.label}
-                                  onSave={(patch) => updateSavingsSubEntry(mov.id, entry.id, patch)}
+                                  onSave={(patch) => {
+                                    updateSavingsSubEntry(mov.id, entry.id, patch);
+                                    showToast({ message: 'Parcela atualizada.', tone: 'success' });
+                                  }}
                                   onDelete={
                                     mov.entries.length > 1
-                                      ? () => deleteSavingsSubEntry(mov.id, entry.id)
+                                      ? () => {
+                                          deleteSavingsSubEntry(mov.id, entry.id);
+                                          showToast({
+                                            message: `Parcela apagada: ${entry.label}`,
+                                            onUndo: () =>
+                                              addSavingsSubEntry(mov.id, {
+                                                label: entry.label,
+                                                amount: entry.amount,
+                                                expression: entry.expression,
+                                                date: entry.date,
+                                              }),
+                                          });
+                                        }
                                       : undefined
                                   }
                                 />
@@ -345,7 +380,7 @@ export const SavingsPage: React.FC = () => {
         </section>
 
         {/* Monthly Savings Rollup */}
-        <section className="xl:col-span-4 rounded-[26px] ios-card p-5 sm:p-6 space-y-3">
+        <section className="xl:col-span-4 ledger-card p-5 sm:p-6 space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="font-bold text-base">Poupança Mensal</h2>
             <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">

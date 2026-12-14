@@ -10,13 +10,9 @@ interface InlineEntryRowProps {
   entry: LineEntry;
   onSave: (patch: Partial<LineEntry>) => void;
   onDelete?: () => void;
-  /** Visual container variant */
   variant?: 'card' | 'subtle';
-  /** Show +/- sign with green/red coloring (e.g. side ledgers) */
   signedAmount?: boolean;
-  /** Show entry.date below label when present */
   showDate?: boolean;
-  /** Fallback label if user clears description */
   defaultLabel?: string;
 }
 
@@ -59,18 +55,19 @@ export const InlineEntryRow: React.FC<InlineEntryRowProps> = ({
 
   const baseClass =
     variant === 'card'
-      ? 'bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800'
-      : 'bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-800';
+      ? 'bg-white dark:bg-[#1A1917] border border-[#E5E0D6] dark:border-[#2C2925]'
+      : 'bg-[#F7F5F0] dark:bg-[#23211E] border border-[#E5E0D6]/80 dark:border-[#2C2925]';
 
   if (editing) {
     return (
       <div
-        className={`px-3 py-2.5 rounded-xl ${baseClass} ring-2 ring-emerald-500/30 border-emerald-500/60 space-y-2`}
+        className={`px-3 py-2.5 rounded-[12px] ${baseClass} ring-2 ring-[#14532D]/25 dark:ring-emerald-400/25 border-[#14532D] dark:border-emerald-500 space-y-2`}
       >
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-start">
           <input
             type="text"
             autoFocus
+            aria-label="Editar descrição"
             value={labelDraft}
             onChange={(e) => setLabelDraft(e.target.value)}
             onKeyDown={(e) => {
@@ -83,7 +80,7 @@ export const InlineEntryRow: React.FC<InlineEntryRowProps> = ({
               }
             }}
             placeholder="Descrição"
-            className="sm:col-span-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs sm:text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            className="sm:col-span-6 rounded-[10px] border border-[#E5E0D6] dark:border-[#2C2925] bg-white dark:bg-[#1A1917] px-2.5 py-2 text-xs sm:text-sm"
           />
           <AmountInput
             value={amountDraft}
@@ -99,18 +96,20 @@ export const InlineEntryRow: React.FC<InlineEntryRowProps> = ({
               type="button"
               onClick={commitEdit}
               disabled={!parsed.ok}
-              className="pressable p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white"
+              className="pressable min-w-9 min-h-9 rounded-[10px] bg-[#14532D] hover:bg-[#166534] dark:bg-emerald-600 disabled:opacity-40 text-white flex items-center justify-center"
               title="Guardar (Enter)"
+              aria-label="Guardar alterações"
             >
-              <Check className="w-3.5 h-3.5" />
+              <Check className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={cancelEdit}
-              className="pressable p-1.5 rounded-lg bg-slate-200/80 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200"
+              className="pressable min-w-9 min-h-9 rounded-[10px] bg-[#E5E0D6] dark:bg-[#2C2925] text-[#181715] dark:text-[#F4F2EC] flex items-center justify-center"
               title="Cancelar (Esc)"
+              aria-label="Cancelar edição"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -120,10 +119,10 @@ export const InlineEntryRow: React.FC<InlineEntryRowProps> = ({
 
   const amountColorClass = signedAmount
     ? entry.amount >= 0
-      ? 'text-emerald-600 dark:text-emerald-400'
-      : 'text-rose-500'
+      ? 'text-[#14532D] dark:text-emerald-400'
+      : 'text-rose-700 dark:text-rose-400'
     : entry.amount < 0
-    ? 'text-emerald-500'
+    ? 'text-[#14532D] dark:text-emerald-400'
     : '';
 
   const formattedAmount =
@@ -132,25 +131,29 @@ export const InlineEntryRow: React.FC<InlineEntryRowProps> = ({
   return (
     <div
       onDoubleClick={startEdit}
-      className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl ${baseClass} text-xs sm:text-sm`}
+      className={`flex items-center justify-between gap-2 pl-3.5 pr-1.5 py-1.5 rounded-[12px] ${baseClass} text-xs sm:text-sm`}
     >
-      <div className="min-w-0">
+      <div className="min-w-0 py-1">
         <div className="font-medium truncate">{entry.label}</div>
         {entry.expression && (
-          <div className="text-[11px] text-slate-400 font-mono truncate">={entry.expression}</div>
+          <div className="text-[11px] text-stone-600 dark:text-stone-400 font-mono truncate">
+            ={entry.expression}
+          </div>
         )}
-        {showDate && entry.date && <div className="text-[11px] text-slate-400">{entry.date}</div>}
+        {showDate && entry.date && (
+          <div className="text-[11px] text-stone-600 dark:text-stone-400">{entry.date}</div>
+        )}
       </div>
-      <div className="flex items-center gap-1.5 shrink-0">
-        <span className={`font-bold tabular-nums mr-0.5 ${amountColorClass}`}>
+      <div className="flex items-center gap-1 shrink-0">
+        <span className={`font-bold tabular-nums mr-1.5 ${amountColorClass}`}>
           {formattedAmount}
         </span>
         <button
           type="button"
           onClick={startEdit}
-          className="p-1 text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition"
+          className="pressable min-w-9 min-h-9 rounded-[10px] flex items-center justify-center text-stone-600 dark:text-stone-400 hover:bg-[#EAE6DC] dark:hover:bg-[#2C2925] hover:text-[#14532D] dark:hover:text-emerald-400"
           title="Editar"
-          aria-label="Editar registo"
+          aria-label={`Editar ${entry.label}`}
         >
           <Pencil className="w-3.5 h-3.5" />
         </button>
@@ -158,9 +161,9 @@ export const InlineEntryRow: React.FC<InlineEntryRowProps> = ({
           <button
             type="button"
             onClick={onDelete}
-            className="p-1 text-slate-400 hover:text-rose-500 transition"
+            className="pressable min-w-9 min-h-9 rounded-[10px] flex items-center justify-center text-stone-500 dark:text-stone-400 hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-400"
             title="Apagar"
-            aria-label="Apagar registo"
+            aria-label={`Apagar ${entry.label}`}
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>

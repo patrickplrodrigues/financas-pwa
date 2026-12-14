@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { FolderHeart, Plus, Trash2 } from 'lucide-react';
 import { useFinance } from '../store/FinanceContext';
+import { useToast } from '../components/ToastProvider';
 import {
   getPersonalAnnualTotals,
   getPersonalMonthTotals,
@@ -30,6 +31,7 @@ export const PersonalPage: React.FC = () => {
     deleteSideLedgerEntry,
   } = useFinance();
 
+  const { showToast } = useToast();
   const partner = state.activeUser;
   const mIdx = state.activeMonth;
 
@@ -52,13 +54,16 @@ export const PersonalPage: React.FC = () => {
     e?.preventDefault();
     const res = evaluateMathExpression(amountRaw);
     if (!res.ok) return;
+    const finalLabel = label.trim() || 'Gasto pessoal';
     addPersonalEntry(partner, mIdx, {
-      label: label.trim() || 'Gasto pessoal',
+      label: finalLabel,
       amount: res.value,
       expression: res.isExpression ? res.normalized : undefined,
       date: new Date().toISOString().slice(0, 10),
       createdBy: partner,
     });
+    triggerHaptic('success');
+    showToast({ message: `Adicionado: ${finalLabel} (${formatEUR(res.value)})`, tone: 'success' });
     setLabel('');
     setAmountRaw('');
   };
@@ -67,7 +72,14 @@ export const PersonalPage: React.FC = () => {
     e.preventDefault();
     if (!newLedgerName.trim()) return;
     addSideLedger(newLedgerName.trim(), partner);
+    showToast({ message: `Cofre "${newLedgerName.trim()}" criado.`, tone: 'success' });
     setNewLedgerName('');
+  };
+
+  const handleDeleteLedger = (ledgerId: string, name: string) => {
+    if (!window.confirm(`Apagar o cofre "${name}" e todos os seus movimentos?`)) return;
+    deleteSideLedger(ledgerId);
+    showToast({ message: `Cofre "${name}" apagado.` });
   };
 
   const handleAddLedgerEntry = (ledgerId: string) => {
@@ -75,13 +87,16 @@ export const PersonalPage: React.FC = () => {
     if (!inp) return;
     const res = evaluateMathExpression(inp.amount);
     if (!res.ok) return;
+    const finalLabel = inp.label.trim() || 'Movimento';
     addSideLedgerEntry(ledgerId, {
-      label: inp.label.trim() || 'Movimento',
+      label: finalLabel,
       amount: res.value,
       expression: res.isExpression ? res.normalized : undefined,
       date: new Date().toISOString().slice(0, 10),
       createdBy: partner,
     });
+    triggerHaptic('success');
+    showToast({ message: `Adicionado: ${finalLabel} (${formatEUR(res.value)})`, tone: 'success' });
     setLedgerInputs((prev) => ({ ...prev, [ledgerId]: { label: '', amount: '' } }));
   };
 
@@ -160,52 +175,58 @@ export const PersonalPage: React.FC = () => {
 
       {/* Top KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="rounded-[22px] ios-card p-4 sm:p-5">
-          <div className="text-xs font-medium text-slate-500 mb-1">
+        <div className="ledger-card p-4 sm:p-5">
+          <label
+            htmlFor="personal-allowance"
+            className="block text-xs font-medium text-stone-600 dark:text-stone-400 mb-1"
+          >
             Valor Mensal ({MONTHS_SHORT_PT[mIdx]})
-          </div>
+          </label>
           <div className="flex items-center gap-1">
             <input
+              id="personal-allowance"
               type="number"
               step="0.01"
               value={personalMonth.allowance}
               onChange={(e) => updatePersonalAllowance(partner, mIdx, Number(e.target.value) || 0)}
-              className="w-24 bg-slate-100/80 dark:bg-white/[0.06] rounded-xl px-2.5 py-1 font-display text-lg font-extrabold tabular-nums"
+              className="w-24 bg-[#F7F5F0] dark:bg-[#23211E] border border-[#E5E0D6] dark:border-[#2C2925] rounded-[10px] px-2.5 py-1 font-display text-lg font-bold tabular-nums"
             />
-            <span className="text-sm font-bold text-slate-400">€</span>
+            <span className="text-sm font-bold text-stone-600 dark:text-stone-400">€</span>
           </div>
         </div>
 
-        <div className="rounded-[22px] ios-card p-4 sm:p-5">
-          <div className="text-xs font-medium text-slate-500">
+        <div className="ledger-card p-4 sm:p-5">
+          <div className="text-xs font-medium text-stone-600 dark:text-stone-400">
             Gasto Total ({MONTHS_SHORT_PT[mIdx]})
           </div>
-          <div className="font-display text-xl sm:text-2xl font-extrabold tabular-nums mt-1">
+          <div className="font-display text-xl sm:text-2xl font-bold tabular-nums mt-1">
             {formatEUR(monthTotals.gastoTotal)}
           </div>
         </div>
 
-        <div className="rounded-[22px] ios-card p-4 sm:p-5">
-          <div className="text-xs font-medium text-slate-500">
-            Valor Atual ({MONTHS_SHORT_PT[mIdx]})
+        <div className="ledger-card p-4 sm:p-5">
+          <div className="text-xs font-medium text-stone-600 dark:text-stone-400">
+            Sobra do Mês ({MONTHS_SHORT_PT[mIdx]})
           </div>
           <div
-            className={`font-display text-xl sm:text-2xl font-extrabold tabular-nums mt-1 ${
+            className={`font-display text-xl sm:text-2xl font-bold tabular-nums mt-1 ${
               monthTotals.valorAtual >= 0
-                ? 'text-emerald-600 dark:text-emerald-400'
-                : 'text-rose-500'
+                ? 'text-[#14532D] dark:text-emerald-400'
+                : 'text-rose-700 dark:text-rose-400'
             }`}
           >
             {formatEUR(monthTotals.valorAtual)}
           </div>
         </div>
 
-        <div className="rounded-[22px] hero-wallet text-white p-4 sm:p-5">
-          <div className="text-xs font-semibold text-white/85">Sobra Anual ({yearData.year})</div>
-          <div className="font-display text-xl sm:text-2xl font-extrabold tabular-nums mt-1">
+        <div className="ledger-hero p-4 sm:p-5">
+          <div className="text-xs font-semibold text-emerald-200/85">
+            Sobra Anual ({yearData.year})
+          </div>
+          <div className="font-display text-xl sm:text-2xl font-bold tabular-nums mt-1">
             {formatEUR(annualTotals.totalSobra)}
           </div>
-          <div className="text-[11px] text-white/80 tabular-nums mt-0.5">
+          <div className="text-[11px] text-emerald-100/75 tabular-nums mt-0.5">
             Total gasto: {formatEUR(annualTotals.totalGasto)}
           </div>
         </div>
@@ -213,47 +234,48 @@ export const PersonalPage: React.FC = () => {
 
       {/* Main Split: Monthly Gastos (Left) + Annual Sobra Table (Right) */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <section className="xl:col-span-7 rounded-[26px] ios-card overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200/70 dark:border-slate-800">
+        <section className="xl:col-span-7 ledger-card overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#E5E0D6] dark:border-[#2C2925]">
             <h2 className="font-bold text-base">
               Gastos — {MONTHS_PT[mIdx]} ({partner === 'patrick' ? 'Patrick' : 'Sofia'})
             </h2>
-            <p className="text-xs text-slate-500">
-              Use valores negativos para acertos, reembolsos ou sobra transitada
+            <p className="text-xs text-stone-600 dark:text-stone-400">
+              Usa valores negativos para acertos, reembolsos ou sobra transitada
             </p>
           </div>
 
           <form
             onSubmit={handleAddPersonal}
-            className="p-4 bg-slate-50/70 dark:bg-slate-950/40 border-b border-slate-200/70 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start"
+            className="p-4 bg-[#F7F5F0]/70 dark:bg-[#111110]/50 border-b border-[#E5E0D6] dark:border-[#2C2925] grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start"
           >
             <input
               type="text"
+              aria-label="Descrição do gasto pessoal"
               value={label}
               onChange={(e) => setLabel(e.target.value)}
               placeholder="Descrição (ex: Unhas, Zara, Cabeleireiro...)"
-              className="sm:col-span-5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm"
+              className="sm:col-span-5 rounded-[10px] border border-[#E5E0D6] dark:border-[#2C2925] bg-white dark:bg-[#1A1917] px-3.5 py-2.5 text-sm"
             />
             <AmountInput
               value={amountRaw}
               onChange={setAmountRaw}
               placeholder="Valor ou 12+20"
-              className="sm:col-span-5"
+              className="sm:col-span-4"
               onEnter={handleAddPersonal}
             />
             <button
               type="submit"
               disabled={!evaluateMathExpression(amountRaw).ok}
-              className="sm:col-span-2 h-[42px] rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-semibold text-sm flex items-center justify-center gap-1 transition"
+              className="pressable sm:col-span-3 h-[42px] rounded-[10px] bg-[#14532D] hover:bg-[#166534] dark:bg-emerald-600 disabled:opacity-40 text-white font-semibold text-xs flex items-center justify-center gap-1"
             >
               <Plus className="w-4 h-4" />
-              Add
+              Adicionar
             </button>
           </form>
 
           <div className="p-4 space-y-2">
             {personalMonth.entries.length === 0 ? (
-              <div className="py-8 text-center text-xs text-slate-400">
+              <div className="py-8 text-center text-xs text-stone-600 dark:text-stone-400">
                 Sem gastos registados em {MONTHS_PT[mIdx]}.
               </div>
             ) : (
@@ -263,48 +285,74 @@ export const PersonalPage: React.FC = () => {
                   entry={entry}
                   variant="subtle"
                   defaultLabel="Gasto pessoal"
-                  onSave={(patch) => updatePersonalEntry(partner, mIdx, entry.id, patch)}
-                  onDelete={() => deletePersonalEntry(partner, mIdx, entry.id)}
+                  onSave={(patch) => {
+                    updatePersonalEntry(partner, mIdx, entry.id, patch);
+                    showToast({ message: 'Registo atualizado.', tone: 'success' });
+                  }}
+                  onDelete={() => {
+                    deletePersonalEntry(partner, mIdx, entry.id);
+                    showToast({
+                      message: `Apagado: ${entry.label}`,
+                      onUndo: () =>
+                        addPersonalEntry(partner, mIdx, {
+                          label: entry.label,
+                          amount: entry.amount,
+                          expression: entry.expression,
+                          date: entry.date,
+                          createdBy: entry.createdBy,
+                        }),
+                    });
+                  }}
                 />
               ))
             )}
           </div>
         </section>
 
-        {/* Annual Sobra Table */}
-        <section className="xl:col-span-5 rounded-[26px] ios-card p-5 sm:p-6">
+        {/* Annual Sobra Table with Column Headers (F18) */}
+        <section className="xl:col-span-5 ledger-card p-5 sm:p-6">
           <h2 className="font-bold text-base mb-3">Sobra Mensal ({yearData.year})</h2>
-          <div className="divide-y divide-slate-200/60 dark:divide-slate-800/60 text-sm tabular-nums">
+          <div className="flex items-center justify-between px-2 pb-2 text-[11px] font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-400 border-b border-[#E5E0D6] dark:border-[#2C2925]">
+            <span>Mês</span>
+            <div className="flex items-center gap-4">
+              <span>Gasto</span>
+              <span className="min-w-[72px] text-right">Sobra</span>
+            </div>
+          </div>
+          <div className="divide-y divide-[#E5E0D6]/70 dark:divide-[#2C2925] text-sm tabular-nums">
             {annualTotals.monthly.map((row) => (
-              <div
+              <button
                 key={row.month}
+                type="button"
                 onClick={() => setActiveMonth(row.month)}
-                className={`py-2 px-2 rounded-lg flex items-center justify-between cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40 ${
-                  row.month === mIdx ? 'bg-emerald-500/8 font-semibold' : ''
+                className={`w-full py-2 px-2 rounded-[8px] flex items-center justify-between text-left hover:bg-[#F7F5F0] dark:hover:bg-[#23211E] ${
+                  row.month === mIdx ? 'bg-[#14532D]/8 dark:bg-emerald-500/12 font-semibold' : ''
                 }`}
               >
                 <span>{MONTHS_PT[row.month]}</span>
                 <div className="flex items-center gap-4">
-                  <span className="text-xs text-slate-400">{formatEUR(row.gastoTotal)}</span>
+                  <span className="text-xs text-stone-600 dark:text-stone-400">
+                    {formatEUR(row.gastoTotal)}
+                  </span>
                   <span
                     className={`font-bold min-w-[72px] text-right ${
                       row.valorAtual >= 0
-                        ? 'text-emerald-600 dark:text-emerald-400'
-                        : 'text-rose-500'
+                        ? 'text-[#14532D] dark:text-emerald-400'
+                        : 'text-rose-700 dark:text-rose-400'
                     }`}
                   >
                     {formatEUR(row.valorAtual)}
                   </span>
                 </div>
-              </div>
+              </button>
             ))}
-            <div className="pt-3 px-2 flex items-center justify-between font-extrabold text-base">
+            <div className="pt-3 px-2 flex items-center justify-between font-bold text-base">
               <span>TOTAL SOBRA</span>
               <span
                 className={
                   annualTotals.totalSobra >= 0
-                    ? 'text-emerald-600 dark:text-emerald-400'
-                    : 'text-rose-500'
+                    ? 'text-[#14532D] dark:text-emerald-400'
+                    : 'text-rose-700 dark:text-rose-400'
                 }
               >
                 {formatEUR(annualTotals.totalSobra)}
@@ -350,34 +398,34 @@ export const PersonalPage: React.FC = () => {
             const total = getSideLedgerTotal(ledger);
             const inp = ledgerInputs[ledger.id] || { label: '', amount: '' };
             return (
-              <div
-                key={ledger.id}
-                className="rounded-[26px] ios-card overflow-hidden"
-              >
-                <div className="px-5 py-4 border-b border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
+              <div key={ledger.id} className="ledger-card overflow-hidden">
+                <div className="px-5 py-4 border-b border-[#E5E0D6] dark:border-[#2C2925] flex items-center justify-between">
                   <div>
                     <div className="font-bold text-base">{ledger.name}</div>
-                    <div className="text-xs text-slate-400 capitalize">
+                    <div className="text-xs text-stone-600 dark:text-stone-400 capitalize">
                       Conta: {ledger.owner} · {ledger.entries.length} movimentos
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-lg font-extrabold tabular-nums text-emerald-600 dark:text-emerald-400">
+                    <span className="text-lg font-bold tabular-nums text-[#14532D] dark:text-emerald-400">
                       {formatEUR(total)}
                     </span>
                     <button
-                      onClick={() => deleteSideLedger(ledger.id)}
-                      className="p-1 text-slate-400 hover:text-rose-500"
+                      type="button"
+                      onClick={() => handleDeleteLedger(ledger.id, ledger.name)}
+                      className="pressable min-w-9 min-h-9 rounded-[10px] flex items-center justify-center text-stone-500 hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-400"
                       title="Apagar cofre"
+                      aria-label={`Apagar cofre ${ledger.name}`}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
 
-                <div className="p-4 bg-slate-50/70 dark:bg-slate-950/40 border-b border-slate-200/70 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-2 items-start">
+                <div className="p-4 bg-[#F7F5F0]/70 dark:bg-[#111110]/50 border-b border-[#E5E0D6] dark:border-[#2C2925] grid grid-cols-1 sm:grid-cols-12 gap-2 items-start">
                   <input
                     type="text"
+                    aria-label={`Descrição em ${ledger.name}`}
                     value={inp.label}
                     onChange={(e) =>
                       setLedgerInputs((prev) => ({
@@ -386,7 +434,7 @@ export const PersonalPage: React.FC = () => {
                       }))
                     }
                     placeholder="Descrição (ex: Mbway, Dinheiro...)"
-                    className="sm:col-span-5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs"
+                    className="sm:col-span-5 rounded-[10px] border border-[#E5E0D6] dark:border-[#2C2925] bg-white dark:bg-[#1A1917] px-3 py-2 text-xs"
                   />
                   <AmountInput
                     value={inp.amount}
@@ -397,16 +445,16 @@ export const PersonalPage: React.FC = () => {
                       }))
                     }
                     placeholder="+200 ou -100"
-                    className="sm:col-span-5"
+                    className="sm:col-span-4"
                     onEnter={() => handleAddLedgerEntry(ledger.id)}
                   />
                   <button
                     type="button"
                     onClick={() => handleAddLedgerEntry(ledger.id)}
                     disabled={!evaluateMathExpression(inp.amount).ok}
-                    className="sm:col-span-2 h-[42px] rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-semibold text-xs"
+                    className="pressable sm:col-span-3 h-[42px] rounded-[10px] bg-[#14532D] hover:bg-[#166534] dark:bg-emerald-600 disabled:opacity-40 text-white font-semibold text-xs"
                   >
-                    + Add
+                    Adicionar
                   </button>
                 </div>
 
@@ -419,8 +467,24 @@ export const PersonalPage: React.FC = () => {
                       signedAmount
                       showDate
                       defaultLabel="Movimento"
-                      onSave={(patch) => updateSideLedgerEntry(ledger.id, entry.id, patch)}
-                      onDelete={() => deleteSideLedgerEntry(ledger.id, entry.id)}
+                      onSave={(patch) => {
+                        updateSideLedgerEntry(ledger.id, entry.id, patch);
+                        showToast({ message: 'Movimento atualizado.', tone: 'success' });
+                      }}
+                      onDelete={() => {
+                        deleteSideLedgerEntry(ledger.id, entry.id);
+                        showToast({
+                          message: `Apagado: ${entry.label}`,
+                          onUndo: () =>
+                            addSideLedgerEntry(ledger.id, {
+                              label: entry.label,
+                              amount: entry.amount,
+                              expression: entry.expression,
+                              date: entry.date,
+                              createdBy: entry.createdBy,
+                            }),
+                        });
+                      }}
                     />
                   ))}
                 </div>

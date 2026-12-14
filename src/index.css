@@ -5,7 +5,24 @@
 @layer base {
   :root {
     --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-editorial: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --surface-canvas: #f7f5f0;
+    --surface-card: #ffffff;
+    --surface-subtle: #f1eee7;
+    --border-hairline: #e5e0d6;
+    --ink-primary: #181715;
+    --ink-muted: #5c584f;
+    --accent-pine: #14532d;
+  }
+
+  .dark {
+    --surface-canvas: #111110;
+    --surface-card: #1a1917;
+    --surface-subtle: #23211e;
+    --border-hairline: #2c2925;
+    --ink-primary: #f4f2ec;
+    --ink-muted: #a6a094;
+    --accent-pine: #22c55e;
   }
 
   html {
@@ -20,46 +37,44 @@
     line-height: 1.5;
     letter-spacing: -0.005em;
     -webkit-tap-highlight-color: transparent;
-    transition: background-color 240ms ease, color 240ms ease;
+    transition: background-color 200ms ease, color 200ms ease;
   }
 
-  /* Optical display typography (WWDC UI Typography) */
   h1 {
-    font-family: var(--font-display);
-    letter-spacing: -0.03em;
-    line-height: 1.08;
+    font-family: var(--font-editorial);
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    font-weight: 600;
   }
 
   h2 {
-    font-family: var(--font-display);
-    letter-spacing: -0.02em;
-    line-height: 1.18;
+    font-family: var(--font-sans);
+    letter-spacing: -0.015em;
+    line-height: 1.25;
   }
 
   h3, .font-display {
-    font-family: var(--font-display);
-    letter-spacing: -0.015em;
+    font-family: var(--font-sans);
+    letter-spacing: -0.02em;
   }
 
   button, a, [role="button"] {
     touch-action: manipulation;
   }
+
+  /* Consistent accessible focus ring (Impeccable F9) */
+  :focus-visible {
+    outline: 2px solid #15803d;
+    outline-offset: 2px;
+  }
+  .dark :focus-visible {
+    outline-color: #4ade80;
+  }
 }
 
-/* Ambient Apple-inspired Canvas (pearl light / carbon obsidian dark with subtle top glow) */
+/* Warm Paper / Warm Obsidian Canvas — zero decorative radial blobs */
 .app-canvas {
-  background-color: #f3f4f6;
-  background-image:
-    radial-gradient(ellipse 80% 45% at 20% -10%, rgba(16, 185, 129, 0.09), transparent 60%),
-    radial-gradient(ellipse 65% 40% at 85% -5%, rgba(99, 102, 241, 0.07), transparent 60%);
-  background-attachment: fixed;
-}
-.dark .app-canvas {
-  background-color: #06080d;
-  background-image:
-    radial-gradient(ellipse 80% 45% at 18% -10%, rgba(16, 185, 129, 0.14), transparent 60%),
-    radial-gradient(ellipse 65% 40% at 85% -5%, rgba(99, 102, 241, 0.12), transparent 60%);
-  background-attachment: fixed;
+  background-color: var(--surface-canvas);
 }
 
 .tabular-nums {
@@ -68,92 +83,49 @@
 
 /* Instant pointer-down response (Apple §1) */
 .pressable {
-  transition: transform 110ms cubic-bezier(0.2, 0, 0, 1), background-color 150ms ease, border-color 150ms ease, box-shadow 180ms ease, opacity 150ms ease;
+  transition: transform 100ms cubic-bezier(0.2, 0, 0, 1), background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
 }
 .pressable:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
-/* Elevated iOS Bento Card */
-.ios-card {
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid rgba(15, 23, 42, 0.065);
-  box-shadow:
-    0 1px 2px rgba(15, 23, 42, 0.04),
-    0 12px 32px -16px rgba(15, 23, 42, 0.12);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-.dark .ios-card {
-  background: rgba(16, 20, 30, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
-    0 14px 36px -18px rgba(0, 0, 0, 0.65);
+/* Editorial Ledger Card — single elevation (crisp 1px border, NO wide shadow, NO blur) */
+.ledger-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: 16px;
 }
 
-/* Apple Wallet Luxury Hero Cards */
-.hero-wallet {
-  background:
-    radial-gradient(circle at 12% 10%, rgba(110, 231, 183, 0.35), transparent 48%),
-    radial-gradient(circle at 92% 90%, rgba(13, 148, 136, 0.45), transparent 52%),
-    linear-gradient(135deg, #059669 0%, #0d9488 52%, #0f766e 100%);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.28),
-    0 20px 44px -18px rgba(5, 150, 105, 0.55);
+/* Single Focal Hero Surface — deep forest pine ledger cover (flat, calm, zero neon) */
+.ledger-hero {
+  background-color: #143326;
+  border: 1px solid #1d4736;
+  border-radius: 18px;
+  color: #f8f7f3;
+}
+.dark .ledger-hero {
+  background-color: #132920;
+  border: 1px solid #204434;
 }
 
-.hero-obsidian {
-  background:
-    radial-gradient(circle at 85% 12%, rgba(129, 140, 248, 0.34), transparent 50%),
-    radial-gradient(circle at 10% 90%, rgba(56, 189, 248, 0.18), transparent 52%),
-    linear-gradient(135deg, #111827 0%, #1e1b4b 56%, #0f172a 100%);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
-    0 20px 44px -18px rgba(30, 27, 75, 0.5);
+/* Translucent chrome ONLY for floating surfaces (dock, sticky mobile bar, modal sheet) */
+.chrome-bar {
+  background: rgba(247, 245, 240, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-color: var(--border-hairline);
+}
+.dark .chrome-bar {
+  background: rgba(17, 17, 16, 0.88);
 }
 
-/* Translucent Liquid Glass Chrome (Apple §12) */
-.apple-glass {
-  background: rgba(255, 255, 255, 0.72);
-  backdrop-filter: blur(24px) saturate(190%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%);
+.sheet-surface {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  box-shadow: 0 24px 48px -12px rgba(24, 23, 21, 0.28);
 }
-.dark .apple-glass {
-  background: rgba(11, 15, 24, 0.74);
-}
-
-.apple-glass-sheet {
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-  box-shadow:
-    0 28px 64px -12px rgba(15, 23, 42, 0.3),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.8);
-}
-.dark .apple-glass-sheet {
-  background: rgba(14, 18, 28, 0.92);
-  box-shadow:
-    0 28px 64px -12px rgba(0, 0, 0, 0.7),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
-}
-
-/* Floating Capsule Mobile Dock */
-.apple-dock {
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(26px) saturate(190%);
-  -webkit-backdrop-filter: blur(26px) saturate(190%);
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.85),
-    0 12px 36px -10px rgba(15, 23, 42, 0.22);
-}
-.dark .apple-dock {
-  background: rgba(16, 21, 33, 0.84);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.09),
-    0 14px 40px -10px rgba(0, 0, 0, 0.7);
+.dark .sheet-surface {
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.72);
 }
 
 /* Safe area padding for mobile PWAs */
@@ -161,7 +133,7 @@
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
 
-/* Custom subtle scrollbars */
+/* Subtle themed scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -170,14 +142,14 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.3);
+  background: rgba(120, 113, 108, 0.3);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.5);
+  background: rgba(120, 113, 108, 0.5);
 }
 
-/* Reduced motion & transparency accessibility (Apple §14) */
+/* Reduced motion & transparency accessibility */
 @media (prefers-reduced-motion: reduce) {
   .pressable:active:not(:disabled) {
     transform: none;
@@ -188,33 +160,20 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .ios-card,
-  .apple-glass,
-  .apple-glass-sheet,
-  .apple-dock {
+  .chrome-bar {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    background: #ffffff;
-  }
-  .dark .ios-card,
-  .dark .apple-glass,
-  .dark .apple-glass-sheet,
-  .dark .apple-dock {
-    background: #10141e;
+    background: var(--surface-canvas);
   }
 }
 
 @media (prefers-contrast: more) {
-  .ios-card,
-  .apple-glass,
-  .apple-glass-sheet,
-  .apple-dock {
-    border-color: rgba(15, 23, 42, 0.4);
+  :root {
+    --border-hairline: #a8a29e;
+    --ink-muted: #292524;
   }
-  .dark .ios-card,
-  .dark .apple-glass,
-  .dark .apple-glass-sheet,
-  .dark .apple-dock {
-    border-color: rgba(248, 250, 252, 0.35);
+  .dark {
+    --border-hairline: #57534e;
+    --ink-muted: #d6d3d1;
   }
 }

@@ -18,7 +18,7 @@ export const AuthGate: React.FC = () => {
       if (err) {
         setError(
           err.toLowerCase().includes('provider')
-            ? 'O login com Google ainda não está ativado no Supabase. Usa o link mágico abaixo para entrar já!'
+            ? 'O login com Google não está disponível neste momento. Usa o link mágico abaixo para entrares já!'
             : err
         );
       }
@@ -47,16 +47,14 @@ export const AuthGate: React.FC = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center app-canvas p-4">
-      <div className="w-full max-w-md rounded-[32px] ios-card p-7 sm:p-9 space-y-6">
+      <div className="w-full max-w-md ledger-card p-7 sm:p-9 space-y-6">
         <div className="flex flex-col items-center text-center space-y-2.5">
-          <div className="w-16 h-16 rounded-[20px] hero-wallet flex items-center justify-center text-white font-display font-extrabold text-3xl">
+          <div className="w-14 h-14 rounded-[16px] bg-[#143326] text-[#F7F5F0] flex items-center justify-center font-serif font-semibold text-2xl">
             €
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            Finanças
-          </h1>
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Patrick & Sofia · Acesso privado com sincronização em tempo real
+          <h1 className="text-3xl tracking-tight">Finanças</h1>
+          <p className="text-xs font-medium text-stone-600 dark:text-stone-400">
+            Patrick & Sofia · Acesso privado com sincronização entre dispositivos
           </p>
         </div>
 
@@ -65,7 +63,7 @@ export const AuthGate: React.FC = () => {
           type="button"
           onClick={handleGoogle}
           disabled={loadingGoogle}
-          className="pressable w-full flex items-center justify-center gap-3 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-white dark:bg-white/[0.06] hover:bg-slate-50 dark:hover:bg-white/[0.1] text-slate-800 dark:text-white font-semibold py-3.5 text-sm shadow-xs disabled:opacity-50"
+          className="pressable w-full flex items-center justify-center gap-3 rounded-[12px] border border-[#E5E0D6] dark:border-[#2C2925] bg-white dark:bg-[#23211E] hover:bg-[#F7F5F0] dark:hover:bg-[#2C2925] font-semibold py-3 text-sm disabled:opacity-50"
         >
           <svg className="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -132,7 +130,7 @@ export const AuthGate: React.FC = () => {
             <button
               type="submit"
               disabled={loadingLink || !email.trim()}
-              className="pressable w-full flex items-center justify-center gap-2 rounded-2xl hero-wallet disabled:opacity-50 text-white font-semibold py-3.5 text-sm"
+              className="pressable w-full flex items-center justify-center gap-2 rounded-[12px] bg-[#14532D] hover:bg-[#166534] dark:bg-emerald-600 disabled:opacity-50 text-white font-semibold py-3 text-sm"
             >
               <Send className="w-4 h-4" />
               {loadingLink ? 'A enviar...' : 'Enviar link de acesso para o Gmail'}
